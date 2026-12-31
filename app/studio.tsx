@@ -526,7 +526,7 @@ export function Studio(props: Props & { seed?: Pick<Draft, 'name' | 'symbol'> })
               <div className="formGrid">
                 <div className="field wide">
                   <p>Identify who controls each wallet. Leave unconfirmed details blank.</p>
-                  <Link href={pactDisclosuresUrl}>See $VFORG’s public disclosures</Link>
+                  <Link href={pactDisclosuresUrl}>See $PACT’s public disclosures</Link>
                 </div>
                 {fields('wallet', 'Creator wallet', 'Public address', 'text', true)}
                 {fields('treasuryWallet', 'Treasury wallet', 'Public address', 'text', true)}
@@ -1029,7 +1029,7 @@ export function Locks(props: Props) {
             <h3>What’s locked?</h3>
             <p className="fine">
               A schedule is a calculation. Confirm the stream on the devnet explorer before treating it as
-              funded. This tool cannot lock existing mainnet VFORG.
+              funded. This tool cannot lock existing mainnet PACT.
             </p>
             <p className="fine">
               Separate PactLock contract code for time locks and performance bonds is under development. It

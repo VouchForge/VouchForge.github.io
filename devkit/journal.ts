@@ -4,6 +4,7 @@ import bs58 from 'bs58';
 import { PublicKey } from '@solana/web3.js';
 
 const prefix = 'vouchforge.devnet.v1/';
+const legacyPrefix = 'pactlaunch.devnet.v1/';
 export const changeEvent = 'vouchforge:receipt';
 export async function hashMessage(bytes: Uint8Array) {
   return Buffer.from(await crypto.subtle.digest('SHA-256', Uint8Array.from(bytes))).toString('hex');
@@ -44,12 +45,17 @@ function checked(x: Receipt, signature: string) {
 export function listReceipts(): Receipt[] {
   const all: Receipt[] = [];
   const storage = window.localStorage;
+  const signatures = new Set<string>();
   for (let i = 0; i < storage.length; i++) {
     const k = storage.key(i);
-    if (!k?.startsWith(prefix)) continue;
+    const matched = k && [prefix, legacyPrefix].find((p) => k.startsWith(p));
+    if (!k || !matched) continue;
     const s = storage.getItem(k);
     if (!s || s.length > 8192) throw Error('Cannot verify local receipts. Signing paused.');
-    all.push(checked(JSON.parse(s), k.slice(prefix.length)));
+    const signature = k.slice(matched.length);
+    if (signatures.has(signature)) throw Error('Duplicate local receipts. Signing paused.');
+    signatures.add(signature);
+    all.push(checked(JSON.parse(s), signature));
   }
   return all.sort((a, b) => b.submittedAt - a.submittedAt);
 }
@@ -59,17 +65,22 @@ export function listReceipts(): Receipt[] {
 export function saveReceipt(value: Receipt) {
   const s = JSON.stringify(checked(value, value.signature));
   if (s.length > 8192) throw Error('Receipt too large.');
-  const k = prefix + value.signature;
   const storage = window.localStorage;
+  const oldKey = legacyPrefix + value.signature;
+  const newKey = prefix + value.signature;
+  if (storage.getItem(oldKey) !== null && storage.getItem(newKey) !== null)
+    throw Error('Duplicate local receipts. Signing paused.');
+  const k = storage.getItem(oldKey) !== null ? oldKey : newKey;
   storage.setItem(k, s);
   if (storage.getItem(k) !== s) throw Error('Receipt could not be saved. Signing paused.');
   window.dispatchEvent(new Event(changeEvent));
+  window.dispatchEvent(new Event('pactlaunch:receipt'));
   return value;
 }
 
 export async function exclusive<T>(owner: string, work: () => Promise<T>) {
   if (!navigator.locks?.request) throw Error('A browser with cross-tab wallet locks is required.');
-  return navigator.locks.request(prefix + owner, { ifAvailable: true }, async (lock) => {
+  return navigator.locks.request(legacyPrefix + owner, { ifAvailable: true }, async (lock) => {
     if (!lock) throw Error('This wallet has a task in another tab. Wait and review its receipt.');
     return work();
   });

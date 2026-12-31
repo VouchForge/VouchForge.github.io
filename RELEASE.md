@@ -8,14 +8,14 @@ Read [the control review](docs/SECURITY_REVIEW.md). Public Pages builds default 
 - Review the Pages workflow diff. Check that Pages uses GitHub Actions and only the compiled dist directory is published. Confirm both job results on the actual repository. A merge into main can replace the public site.
 - Confirm the project owner approves the name, artwork, creator attribution, social links, source licenses and any user-facing domains.
 - Open the bare site URL in a fresh browser profile. Confirm Launchpad opens without a token report, automatic mint scan or wallet request. Enter a test name and ticker, continue to Launch studio and check that both carry over. Repeat with an existing saved draft and verify its contents remain intact.
-- Open Research and the $VFORG report explicitly. Verify that the full provider warning, severity, sources and disclosures remain accessible. Follow a valid mint link, try a malformed one and return to Launchpad. Reload the bare URL and confirm it stays on Launchpad.
-- Compare VFORG launch slots, mint, owner addresses, supply and swap values with explorer records. Check current providers separately. Test partial provider failures, a wallet passed instead of a mint, an unrelated Solana token and an illiquid token. Check that no unavailable report earns a score.
+- Open Research and the $PACT report explicitly. Verify that the full provider warning, severity, sources and disclosures remain accessible. Follow a valid mint link, try a malformed one and return to Launchpad. Reload the bare URL and confirm it stays on Launchpad.
+- Compare PACT launch slots, mint, owner addresses, supply and swap values with explorer records. Check current providers separately. Test partial provider failures, a wallet passed instead of a mint, an unrelated Solana token and an illiquid token. Check that no unavailable report earns a score.
 - Review the UI on a phone and desktop, including a narrow screen with long names, the keyboard search shortcut and saved-data behavior after a refresh. Ensure users can read full public addresses before signing.
 - Check the static deployment with provider rate limits, private browsing and blocked browser storage. Reconcile a representative mainnet wallet against its Solscan token-account history. Alerts are sampled and only run while the page is visible.
 - For hosted use, test authentication, account segregation with two separate accounts, version conflicts and recovery from a database outage. Confirm real deployment migrations, logs, retention, quotas, backup and deletion controls.
 - With a disposable test wallet, check the transaction preview, reject a prompt, check expiry, simulate insufficient test balances, then independently verify receipts for mint creation, signing a commitment and creating and claiming a Streamflow vest. Confirm each mint authority and freeze authority in the devnet explorer.
 
-## What would improve VFORG disclosure
+## What would improve PACT disclosure
 
 The first project milestone should be an evidence record with a responsible wallet, deadline and independent verification method. Avoid asking users to rely on a self-rating.
 

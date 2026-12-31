@@ -1,6 +1,6 @@
 # VouchForge public devnet checks
 
-Run on December 30, 2026, US Eastern time (December 31 UTC), during development of the devnet safeguards. The issuer and beneficiary were disposable test wallets. The mints are six-decimal QA assets with no monetary value. No VFORG, mainnet SOL, user wallet, existing holder balance or production signing permission was used.
+Run on December 30, 2026, US Eastern time (December 31 UTC), during development of the devnet safeguards. The issuer and beneficiary were disposable test wallets. The mints are six-decimal QA assets with no monetary value. No PACT, mainnet SOL, user wallet, existing holder balance or production signing permission was used.
 
 ## How to check the result
 
@@ -50,7 +50,7 @@ Both mints credited the issuer 100.000001 tokens at creation. The mint and freez
 
 - A Node test adapter used two isolated signers, the app's transaction builders, simulation, receipt storage adapter, signed-message checks and devnet RPC. A fresh process reloaded the public receipts. A rate limit interrupted a deposit confirmation. Rechecking the original signature found the finalized deposit without a replacement. A repeat mint with a changed note was stopped before the signer ran.
 - Both early withdrawals were refused. The first classic SPL partial preview was stopped by an overly strict fee check. In the first Token-2022 partial, the simulated prepaid fee was 0.016 and the ledger showed 0.017. That development receipt predates the remaining-fee field. Its public signature and ledger were checked independently. The revised path binds the remaining prepaid amount, exact recipient credit, treasury change and signer debit. The two six-token runs exercised that revised fee policy. A further claim on a closed stream was refused.
-- The compiled Pages preview loaded all six VFORG feeds at the time checked. Without wallet access or the test journal it recovered the SPL mint signature at slot 538965862, showed 6 of 6 claimed for SPL and 1 of 6 claimed for Token-2022 before completion. It showed no content-security-policy violations during these checks.
+- The compiled Pages preview loaded all six PACT feeds at the time checked. Without wallet access or the test journal it recovered the SPL mint signature at slot 538965862, showed 6 of 6 claimed for SPL and 1 of 6 claimed for Token-2022 before completion. It showed no content-security-policy violations during these checks.
 - The separate pinned Streamflow executable ran in LiteSVM with two local signers for both standards. Tests covered a partial and a beneficiary-signed final withdrawal, a one-installment schedule with a zero token fee, early and excess claims, and closure. The public worker performed the final transfers on devnet.
 
 ## Limits before approval

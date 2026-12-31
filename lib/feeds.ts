@@ -1,7 +1,7 @@
 import { launchesFromReport } from './evidence'
 // Adapter contracts are shared with the limited browser fallback. No wallet or keys are used.
-export const VFORG = 'C1UFdNPCQwecqTwkDacrSWXzrwBipf6qEJL4Hxznpump'
-export const pactDisclosuresUrl = '?mint=' + VFORG + '&report=disclosures'
+export const PACT = 'C1UFdNPCQwecqTwkDacrSWXzrwBipf6qEJL4Hxznpump'
+export const pactDisclosuresUrl = '?mint=' + PACT + '&report=disclosures'
 export const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
 export const program = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'
 export const newer = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'

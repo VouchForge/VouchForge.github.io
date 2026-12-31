@@ -10,7 +10,7 @@
 
 ## Exercise both token standards
 
-Use the same reviewed build and separate disposable wallets. Repeat the following once with Token-2022 and once with classic SPL. No production mint or existing VFORG is part of this test.
+Use the same reviewed build and separate disposable wallets. Repeat the following once with Token-2022 and once with classic SPL. No production mint or existing PACT is part of this test.
 
 | Step | Action | Required observation |
 | --- | --- | --- |

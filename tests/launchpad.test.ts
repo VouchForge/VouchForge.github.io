@@ -5,9 +5,9 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import Page, { entryView } from '../app/page'
 import { studioDraft } from '../app/studio'
 import { initial } from '../lib/book'
-import { VFORG, USDC } from '../lib/feeds'
+import { PACT, USDC } from '../lib/feeds'
 
-test('launchpad starts with a token draft and optional VFORG links, without a scanner', () => {
+test('launchpad starts with a token draft and optional PACT links, without a scanner', () => {
   assert.equal(entryView('').view, 'Launchpad')
   assert.equal(entryView('?report=disclosures').view, 'Launchpad')
   const html = renderToStaticMarkup(createElement(Page))
@@ -17,22 +17,24 @@ test('launchpad starts with a token draft and optional VFORG links, without a sc
   assert.match(html, /Token name/)
   assert.match(html, /Ticker/)
   assert.match(html, /Research/)
-  assert.ok(html.includes('href="?mint=' + VFORG + '&amp;report=disclosures"'))
-  assert.ok(html.includes('href="?mint=' + VFORG + '"'))
+  assert.match(html, /\$VFORG is planned and has not launched/)
+  assert.match(html, /earlier \$PACT token, not \$VFORG/)
+  assert.ok(html.includes('href="?mint=' + PACT + '&amp;report=disclosures"'))
+  assert.ok(html.includes('href="?mint=' + PACT + '"'))
   assert.doesNotMatch(
     html,
     /RugCheck|PactCheck|Creator history flagged|Solana mint address|Checking sources/i,
   )
 })
 
-test('a direct mint link takes precedence over the start page, and only VFORG has disclosures', () => {
+test('a direct mint link takes precedence over the start page, and only PACT has disclosures', () => {
   assert.equal(entryView('?view=studio').view, 'Launch studio')
   assert.equal(entryView('?view=vesting').view, 'PactLock')
   assert.equal(entryView('?view=research').view, 'Overview')
   assert.equal(entryView('?view=other').view, 'Launchpad')
   assert.equal(entryView('?mint=invalid').invalid, 'invalid')
-  assert.equal(entryView('?mint=' + VFORG).view, 'Overview')
-  const pact = entryView('?mint=' + VFORG + '&report=disclosures')
+  assert.equal(entryView('?mint=' + PACT).view, 'Overview')
+  const pact = entryView('?mint=' + PACT + '&report=disclosures')
   assert.equal(pact.view, 'PactCheck')
   assert.equal(pact.disclosures, true)
   const other = entryView('?view=studio&mint=' + USDC + '&report=disclosures')

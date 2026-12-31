@@ -23,7 +23,7 @@ const GENESIS = 'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG';
 const STREAM = 'HqDGZjaVRXJ9MGRQEw7qDc2rAr6iH1n1kAQdCZaCMfMZ';
 const launch = {
   name: 'Pact Test',
-  symbol: 'VFORG',
+  symbol: 'PACT',
   supply: '1000000000.000001',
   decimals: 6,
   commitment: 'Initial supply goes to one wallet. This is a devnet test.',
@@ -222,7 +222,7 @@ test('invalid mint, value, ticker, commitment, metadata and decimals rejected', 
   const { calls } = fixture();
   for (const overrides of [
     { name: '🪙'.repeat(9) },
-    { symbol: '$VFORG' },
+    { symbol: '$PACT' },
     { supply: '0' },
     { supply: '1e9' },
     { supply: '1.0000001' },

@@ -1,4 +1,4 @@
-import { VFORG, newer, program, type Bundle, type Data } from './feeds'
+import { PACT, newer, program, type Bundle, type Data } from './feeds'
 import { baseline, curve, owners } from './baseline'
 export type Holder = {
   owner: string
@@ -40,7 +40,7 @@ export function number(n?: number | null, compact = true) {
 export const pct = (v?: number | null) =>
   v == null || !Number.isFinite(v) ? '—' : v > 0 && v < 0.01 ? '<0.01%' : v.toFixed(2) + '%'
 export function explain(m: string, input: Bundle, archive = false) {
-  const data: Bundle = archive && m === VFORG ? baseline : input
+  const data: Bundle = archive && m === PACT ? baseline : input
   const a = data.chain?.v || {},
     j = data.jup?.v || {},
     r = data.rug?.v || {},
@@ -59,7 +59,7 @@ export function explain(m: string, input: Bundle, archive = false) {
   const supply: number | null = wrapped
     ? null
     : (current?.supply ?? a.supply ?? j.supply ?? r.supply ?? g.supply ?? null)
-  const creator: string | undefined = r.creator || j.creator || (m === VFORG ? owners.C : undefined)
+  const creator: string | undefined = r.creator || j.creator || (m === PACT ? owners.C : undefined)
   const tokenProgram = a.program || current?.program || j.program || r.program
   const rows: Data[] = useAccounts ? data.holders!.v!.rows : r.rows || []
   const grouped = new Map<string, Holder>()
@@ -82,7 +82,7 @@ export function explain(m: string, input: Bundle, archive = false) {
     item.curve =
       !!x.curve ||
       item.curve ||
-      (m === VFORG && x.owner === curve) ||
+      (m === PACT && x.owner === curve) ||
       pairs.some((pair) => /^pump[.-]?fun$/i.test(pair.dex) && pair.pair === x.owner)
     if (!item.label && pairs.some((pair) => pair.pair === x.owner)) item.label = 'Pool'
     grouped.set(x.owner, item)
@@ -115,7 +115,7 @@ export function explain(m: string, input: Bundle, archive = false) {
   const activitySample = snapshot?.discovery === 'activity' && !complete
   const concentration = activitySample ? null : (balances[0]?.relative ?? balances[0]?.pct ?? null)
   const count = complete ? balances.length : (j.count ?? r.count ?? null)
-  const fromLaunch = m === VFORG && !archive && dev?.owner === owners.C ? dev.amount - 16218672.979906 : null
+  const fromLaunch = m === PACT && !archive && dev?.owner === owners.C ? dev.amount - 16218672.979906 : null
   const stats: Data = {},
     statSource: Data = {}
   for (const k of ['5m', '1h', '6h', '24h']) {
@@ -247,9 +247,9 @@ export function explain(m: string, input: Bundle, archive = false) {
   return {
     fromLaunch,
     wrapped,
-    name: a.name || j.name || p.name || g.name || r.name || (m === VFORG ? 'VouchForge' : 'Solana token'),
+    name: a.name || j.name || p.name || g.name || r.name || (m === PACT ? 'Pact Launch' : 'Solana token'),
     symbol: String(
-      a.symbol || j.symbol || p.symbol || g.symbol || r.symbol || (m === VFORG ? 'VFORG' : ''),
+      a.symbol || j.symbol || p.symbol || g.symbol || r.symbol || (m === PACT ? 'PACT' : ''),
     ).replace(/^\$+/, ''),
     mint: m,
     supply,
@@ -313,7 +313,7 @@ export function explain(m: string, input: Bundle, archive = false) {
         ? 'RugCheck'
         : j.creator
           ? 'Jupiter'
-          : m === VFORG
+          : m === PACT
             ? 'Solscan · launch record'
             : 'Unavailable',
     priceSource: mkt('price'),

@@ -2,6 +2,10 @@
 import { useRef, useState, useEffect } from 'react'
 import { initial, bookSchema, type Book } from '../lib/book'
 const storageKey = 'vouchforge.workspace.v1'
+const legacyStorageKey = 'pactlaunch.workspace.v1'
+export function readLocalWorkspace(storage: Pick<Storage, 'getItem'>) {
+  return storage.getItem(storageKey) ?? storage.getItem(legacyStorageKey)
+}
 export function useBook() {
   const [book, setBook] = useState<Book>(initial),
     [mode, setMode] = useState(''),
@@ -22,7 +26,7 @@ export function useBook() {
         const local = portable || r?.status === 401
         if (!local && !r?.ok) throw Error()
         const res: any = local
-          ? { book: JSON.parse(localStorage.getItem(storageKey) || 'null'), version: 0 }
+          ? { book: JSON.parse(readLocalWorkspace(localStorage) ?? 'null'), version: 0 }
           : await r!.json()
         const b = res.book ? bookSchema.parse(res.book) : initial
         if (!alive) return

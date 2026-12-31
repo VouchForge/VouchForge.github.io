@@ -250,6 +250,27 @@ test('signed launch is durably journaled before send and recovered from a lost r
   assert.equal(opts.sends, 1);
 });
 
+test('legacy receipts remain visible and block duplicate launches', async (t) => {
+  const { opts, saved, submit } = fixture(t);
+  opts.timeout = true;
+  const receipt = await submit();
+  const key = 'vouchforge.devnet.v1/' + receipt.signature;
+  const oldKey = 'pactlaunch.devnet.v1/' + receipt.signature;
+  const value = saved.get(key);
+  saved.delete(key);
+  saved.set(oldKey, value);
+  assert.equal(app.receipts()[0].signature, receipt.signature);
+  opts.disconnected = true;
+  await assert.rejects(submit(), /Resolve the previous/);
+  opts.disconnected = false;
+  opts.status = 'finalized';
+  assert.equal((await app.refreshReceipt(receipt.signature)).status, 'finalized');
+  assert.ok(saved.has(oldKey));
+  assert.ok(!saved.has(key));
+  saved.set(key, value);
+  assert.throws(() => app.receipts(), /Duplicate local receipts/);
+});
+
 test('stale state, inconsistent credit and a missing history leave a signed launch unresolved', async (t) => {
   const { opts, submit } = fixture(t);
   opts.stale = true;

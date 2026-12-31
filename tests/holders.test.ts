@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { holderSnapshot, VFORG, USDC, program, newer, provider } from '../lib/feeds'
+import { holderSnapshot, PACT, USDC, program, newer, provider } from '../lib/feeds'
 import { scan } from '../lib/client'
 import { explain } from '../lib/report'
 import { owners } from '../lib/baseline'
 
 const addresses = [owners.A, owners.B]
-function bank(m = VFORG, token = newer, amounts = ['30', '70'], supply = '100') {
+function bank(m = PACT, token = newer, amounts = ['30', '70'], supply = '100') {
   const account = (type: string, info: object) => ({
     owner: token,
     executable: false,
@@ -31,41 +31,41 @@ test('same-slot supply reconciles exactly, including u64 values and several acco
   for (const p of [newer, program]) {
     const raw = '18446744073709551615'
     const v = holderSnapshot(
-      VFORG,
+      PACT,
       addresses,
-      bank(VFORG, p, ['18446744073709551614', '1'], raw),
+      bank(PACT, p, ['18446744073709551614', '1'], raw),
       'largest',
       23,
     )
-    const r = explain(VFORG, { chain: { at: 1, v: { raw: '1', supply: 1 } }, holders: { at: 2, v } })
+    const r = explain(PACT, { chain: { at: 1, v: { raw: '1', supply: 1 } }, holders: { at: 2, v } })
     assert.equal(r.complete, true)
     assert.equal(r.holders.length, 1)
     assert.equal(r.holders[0].raw, raw)
     assert.equal(r.holderSlot, 23)
-    assert.equal(explain(VFORG, { holders: { at: 2, v, fallbackAt: 1 } }).complete, false)
+    assert.equal(explain(PACT, { holders: { at: 2, v, fallbackAt: 1 } }).complete, false)
   }
 })
 test('provider-only rows and one missing atomic unit cannot qualify as reconciled', () => {
   const v = holderSnapshot(
-    VFORG,
+    PACT,
     addresses,
-    bank(VFORG, program, ['18446744073709551613', '1'], '18446744073709551615'),
+    bank(PACT, program, ['18446744073709551613', '1'], '18446744073709551615'),
     'rug',
   )
-  assert.equal(explain(VFORG, { holders: { at: 1, v } }).complete, false)
+  assert.equal(explain(PACT, { holders: { at: 1, v } }).complete, false)
   const chain = { at: 1, v: { supply: 100, raw: '100' } }
   const rug = { at: 2, v: { rows: [{ owner: owners.A, amount: 100, raw: '100' }] } }
-  assert.equal(explain(VFORG, { chain, rug }).complete, false)
+  assert.equal(explain(PACT, { chain, rug }).complete, false)
 })
 test('reject stale, duplicate, malformed, wrong-program and wrong-mint data before counting a feed', () => {
-  const read = (b: any, keys = addresses) => holderSnapshot(VFORG, keys, b, 'rug', 23)
+  const read = (b: any, keys = addresses) => holderSnapshot(PACT, keys, b, 'rug', 23)
   assert.throws(() => read(bank(), [owners.A, owners.A]))
-  assert.throws(() => read(bank(), [VFORG, owners.B]))
+  assert.throws(() => read(bank(), [PACT, owners.B]))
   assert.throws(() => read(bank(USDC)))
-  assert.throws(() => read(bank(VFORG, newer, ['99', '2'])))
-  assert.throws(() => read(bank(VFORG, newer, ['0', '0'])))
-  assert.throws(() => read(bank(VFORG, newer, ['30', '-1'])))
-  assert.throws(() => read(bank(VFORG, newer, ['30', '70'], '18446744073709551616')))
+  assert.throws(() => read(bank(PACT, newer, ['99', '2'])))
+  assert.throws(() => read(bank(PACT, newer, ['0', '0'])))
+  assert.throws(() => read(bank(PACT, newer, ['30', '-1'])))
+  assert.throws(() => read(bank(PACT, newer, ['30', '70'], '18446744073709551616')))
   for (const change of [
     (b: any) => (b.context.slot = 22),
     (b: any) => b.value.pop(),
@@ -97,7 +97,7 @@ test('index route reads funded accounts at or after the index slot and verifies 
     assert.equal(params[1].minContextSlot, 22)
     return Response.json({ result: bank() })
   })
-  const p = await provider('holders', VFORG)
+  const p = await provider('holders', PACT)
   assert.equal(p.v?.discovery, 'largest')
   assert.equal(p.v?.rows[0].owner, owners.C)
 })
@@ -108,7 +108,7 @@ test('a throttled index uses one fresh report for addresses only and a new final
     if (String(url).includes('api.rugcheck.xyz')) {
       reports++
       return Response.json({
-        mint: VFORG,
+        mint: PACT,
         token: { decimals: 0 },
         risks: [{ name: 'Creator history', level: 'danger' }],
         topHolders: [...addresses, addresses[0]].map((address) => ({
@@ -121,17 +121,17 @@ test('a throttled index uses one fresh report for addresses only and a new final
     const { method, params } = JSON.parse(opts.body || '{}')
     if (method === 'getMultipleAccounts' && params[1].encoding === 'jsonParsed') {
       reads++
-      assert.deepEqual(params[0], [VFORG, ...addresses])
+      assert.deepEqual(params[0], [PACT, ...addresses])
       assert.equal(params[1].commitment, 'finalized')
       return Response.json({ result: bank() })
     }
     return new Response(null, { status: 429 })
   })
-  const b = await scan(VFORG, () => {})
+  const b = await scan(PACT, () => {})
   assert.equal(reports, 1)
   assert.equal(reads, 1)
   assert.equal(b.holders?.v?.discovery, 'rug')
-  const r = explain(VFORG, b)
+  const r = explain(PACT, b)
   assert.equal(r.riskCount, 1)
   assert.equal(r.risks[0].level, 'danger')
   assert.equal(r.complete, true)
@@ -156,7 +156,7 @@ test('a recent transaction supplies unranked addresses when neither index has da
             err: null,
             postTokenBalances: [
               { mint: USDC, accountIndex: 0, uiTokenAmount: { amount: '9' } },
-              { mint: VFORG, accountIndex: 1, uiTokenAmount: { amount: '1' } },
+              { mint: PACT, accountIndex: 1, uiTokenAmount: { amount: '1' } },
             ],
           },
         },
@@ -179,7 +179,7 @@ test('an unavailable RPC never promotes indexer balances or stale hints to a new
   t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 403 }))
   const hints = { at: 2, v: { rows: [{ address: owners.A, amount: 100, owner: owners.C }] } }
   for (const p of [hints, { ...hints, fallbackAt: 1 }]) {
-    const result = await provider('holders', VFORG, Promise.resolve(p))
+    const result = await provider('holders', PACT, Promise.resolve(p))
     assert.equal(result.v, undefined)
     assert.ok(result.error)
   }
