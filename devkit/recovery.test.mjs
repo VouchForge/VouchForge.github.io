@@ -37,6 +37,7 @@ function fixture(t) {
     corrupt: false,
     paused: 0,
     switched: false,
+    replaced: false,
     stale: false,
     denyWrite: false,
     feeDelta: 0,
@@ -59,6 +60,7 @@ function fixture(t) {
       opts.signs++;
       const tx = Transaction.from(unsigned.serialize({ requireAllSignatures: false, verifySignatures: false }));
       if (opts.corrupt) tx.instructions.at(-1).data[0] ^= 1;
+      if (opts.replaced) window.phantom.solana = { ...wallet };
       if (opts.switched) wallet.publicKey = Keypair.generate().publicKey;
       tx.sign(signer);
       return tx;
@@ -324,6 +326,7 @@ test('cross-tab lock, stale quote, changed costs and disabled release stop befor
 for (const [name, flag, value, error] of [
   ['receipt storage is blocked', 'denyWrite', true, /Storage denied/],
   ['the release is paused during approval', 'paused', 2, /Signing paused/],
+  ['the active provider is replaced with the same account', 'replaced', true, /changed/],
   ['the wallet account switches', 'switched', true, /changed/],
   ['the signed transaction has changed', 'corrupt', true, /unexpected transaction/],
 ]) {

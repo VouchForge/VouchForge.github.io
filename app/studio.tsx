@@ -2,6 +2,8 @@
 import { useEffect, useState, useRef } from 'react'
 import { loadDevnet, checkSigningRelease } from '../scripts/release'
 import { Address } from './receipts'
+import { WalletCheck } from './wallet-check'
+import { watchSigner } from '../scripts/wallet-readiness'
 import type { StreamView } from '../lib/devnet.mjs'
 import {
   ArrowRight,
@@ -28,7 +30,7 @@ import {
   validate,
   validHttps,
 } from '../lib/book'
-import { valid } from '../lib/feeds'
+import { valid, pactDisclosuresUrl } from '../lib/feeds'
 import { short, number, type Report } from '../lib/report'
 import { CopyButton, Link } from './report'
 import type { Preview } from '../lib/devnet.mjs'
@@ -125,17 +127,31 @@ function Devnet({
     [review, setReview] = useState<{ preview: Preview; hash: string; key: string }>()
   const key = JSON.stringify(record)
   const current = useRef('')
+  const revision = useRef(0)
   const [accepted, accept] = useState(false)
   const [message, setMessage] = useState('')
   useEffect(() => {
+    revision.current++
     current.current = disabled ? '' : key
     accept(false)
     setMessage('')
     setReview(undefined)
     return () => {
       current.current = ''
+      revision.current++
     }
   }, [key, disabled])
+  useEffect(() => {
+    if (!owner) return
+    return watchSigner(() => {
+      revision.current++
+      setOwner('')
+      setReview(undefined)
+      accept(false)
+      setMessage('')
+      setError('Wallet changed or disconnected. Reconnect and review a fresh preview.')
+    })
+  }, [owner])
   useEffect(() => {
     let alive = true
     loadDevnet()
@@ -152,6 +168,8 @@ function Devnet({
   const p = review?.key === key ? review.preview : undefined
   async function run(mode: 'connect' | 'preview' | 'sign') {
     if (!kit || busy) return
+    const started = revision.current
+    const unchanged = () => current.current === key && revision.current === started
     try {
       setError('')
       setBusy(true)
@@ -164,8 +182,7 @@ function Devnet({
         await checkSigningRelease()
         const hash = await digest(record),
           preview = await build(kit, owner, hash)
-        if (current.current !== key)
-          throw Error('Details changed during simulation. Run the preview again.')
+        if (!unchanged()) throw Error('Details changed during simulation. Run the preview again.')
         accept(false)
         setReview({ preview, hash, key })
       }
@@ -174,7 +191,7 @@ function Devnet({
         const res = await kit.submitDevnet(p, {
           digest: review.hash,
           guard: checkSigningRelease,
-          current: () => current.current === key,
+          current: unchanged,
         })
         setMessage(res.detail + ' View devnet receipts below.')
         notify('Devnet · ' + res.status)
@@ -198,6 +215,7 @@ function Devnet({
           Use Phantom with a separate test wallet and test SOL. Transactions are public. Never enter a seed
           phrase here.
         </p>
+        <WalletCheck />
         {owner && (
           <div className="fact">
             <span>Signer</span>
@@ -363,9 +381,14 @@ function Devnet({
     </>
   )
 }
-export function Studio(props: Props) {
+export function studioDraft(book: Book, seed?: Pick<Draft, 'name' | 'symbol'>): Draft {
+  if (!seed && book.drafts.length) return book.drafts[0]
+  return { ...empty, wallet: book.profile.wallet, name: seed?.name || '', symbol: seed?.symbol || '' }
+}
+
+export function Studio(props: Props & { seed?: Pick<Draft, 'name' | 'symbol'> }) {
   const { book, setBook, notify, nav } = props
-  const [d, setDraft] = useState<Draft>(() => book.drafts[0] || { ...empty, wallet: book.profile.wallet }),
+  const [d, setDraft] = useState<Draft>(() => studioDraft(book, props.seed)),
     [step, setStep] = useState(0),
     [err, setErr] = useState('')
   const fields = (
@@ -501,6 +524,10 @@ export function Studio(props: Props) {
             )}
             {step === 2 && (
               <div className="formGrid">
+                <div className="field wide">
+                  <p>Identify who controls each wallet. Leave unconfirmed details blank.</p>
+                  <Link href={pactDisclosuresUrl}>See $PACT’s public disclosures</Link>
+                </div>
                 {fields('wallet', 'Creator wallet', 'Public address', 'text', true)}
                 {fields('treasuryWallet', 'Treasury wallet', 'Public address', 'text', true)}
                 {fields('lpWallet', 'Liquidity wallet', 'Public address', 'text', true)}
@@ -1248,8 +1275,8 @@ export function Profile({ book, setBook, notify }: Props) {
         <h3>Workspace data</h3>
         <p className="fine">
           Profile details prefill new drafts. They don’t establish wallet ownership. This export contains
-          your saved mints, profile, watches, alerts, commitments, test receipts and drafts. Keep it
-          private.
+          your saved mints, profile, watches, alerts, commitments, legacy activity and drafts. Export the
+          separate devnet receipt journal from Launch studio or PactLock. Keep this file private.
         </p>
         <button className="btn" onClick={() => download('PactLaunch_workspace.json', book)}>
           <FileDown size={15} />

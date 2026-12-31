@@ -171,7 +171,7 @@ async function rpc<T>(method: string, params: unknown[] = []): Promise<T> {
   return data.result as T;
 }
 
-async function assertDevnet() {
+export async function assertDevnet() {
   if ((await rpc('getGenesisHash')) !== GENESIS)
     throw Error('Wrong network. This flow accepts Solana devnet only.');
 }
@@ -661,12 +661,17 @@ export async function connectDevnet(guard: Guard): Promise<string> {
   await guard();
   const { publicKey } = await provider.connect();
   await assertDevnet();
+  if (
+    provider.publicKey?.toBase58() !== publicKey.toBase58() ||
+    provider !== (window as Window & { phantom?: { solana?: Phantom } }).phantom?.solana
+  )
+    throw Error('Wallet changed while connecting. Try again.');
   return key(publicKey.toBase58(), true).toBase58();
 }
 
 async function freshness(q: Preview, lock?: LockQuote) {
   await assertDevnet();
-  if (lock) await attestStreamflow();
+  if (lock) await attestStreamflow(true);
   const height = natural(await rpc<number>('getBlockHeight', [confirmed]));
   if (
     height + 4 >= q.lastValidBlockHeight ||
@@ -1022,7 +1027,11 @@ export async function submitDevnet(q: Preview, approval: Approval): Promise<Rece
   const provider = wallet();
   previews.delete(q);
   const sameWallet = () => {
-    if (provider.publicKey?.toBase58() !== q.owner || !approval.current())
+    if (
+      provider !== (window as Window & { phantom?: { solana?: Phantom } }).phantom?.solana ||
+      provider.publicKey?.toBase58() !== q.owner ||
+      !approval.current()
+    )
       throw Error('Connected wallet or details changed. Review a new preview.');
   };
   if (!/^[a-f0-9]{64}$/.test(approval.digest)) throw Error('Invalid approval record.');

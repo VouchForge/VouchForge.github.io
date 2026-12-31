@@ -1,6 +1,7 @@
 import { launchesFromReport } from './evidence'
 // Adapter contracts are shared with the limited browser fallback. No wallet or keys are used.
 export const PACT = 'C1UFdNPCQwecqTwkDacrSWXzrwBipf6qEJL4Hxznpump'
+export const pactDisclosuresUrl = '?mint=' + PACT + '&report=disclosures'
 export const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
 export const program = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'
 export const newer = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'
@@ -483,7 +484,7 @@ export async function provider(key: Feed, m: string, hints?: Promise<Part>): Pro
     let v
     if (key === 'chain') v = await mint(m)
     else if (key === 'holders') v = await largest(m, hints)
-    else v = { dex, jup, gecko, rug }[key](await json(urls(m)[key], key === 'rug' ? 7800 : 6500), m)
+    else v = { dex, jup, gecko, rug }[key](await json(urls(m)[key], key === 'rug' ? 12000 : 6500), m)
     return { at: Date.now(), v }
   } catch (e: any) {
     return { at: Date.now(), error: e?.message || 'Unavailable' }

@@ -110,6 +110,7 @@ export interface Preview {
     readonly stream?: string;
     readonly explorer: string;
 }
+export declare function assertDevnet(): Promise<void>;
 export declare function buildLaunch(input: Launch): Promise<Preview>;
 /** A memo proves the wallet made a statement. It does not prove creator status. */
 export declare function buildMemo(input: Memo): Promise<Preview>;

@@ -2000,3 +2000,133 @@ footer button {
     flex-wrap: wrap;
   }
 }
+
+/* PACT public record and wallet readiness */
+.caseFile {
+  display: grid;
+  gap: var(--g);
+  margin-top: var(--g);
+}
+.caseFile .columns {
+  margin: 0;
+}
+.caseFile .piece p {
+  color: #50606e;
+  font-size: 14px;
+  max-width: 82ch;
+  line-height: 1.65;
+}
+.caseStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  padding: 20px 0;
+  margin: 18px 0;
+  border-block: 1px solid var(--line);
+}
+.caseStats strong {
+  display: block;
+  font:
+    700 clamp(18px, 1.75vw, 25px) / 1.6 Manrope,
+    Inter,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.caseFile small,
+.caseEvent > span:first-child,
+.caseRow > span {
+  color: #5a6674;
+  font-size: 12px;
+}
+.caseAddress,
+.caseSearch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  background: var(--bg);
+  border-radius: 8px;
+}
+.caseAddress b,
+.caseRow strong {
+  overflow-wrap: anywhere;
+}
+.caseEvent,
+.caseRow {
+  display: grid;
+  grid-template-columns: 145px 1fr auto;
+  gap: 16px;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.caseEvent:last-child,
+.caseRow:last-child {
+  border: 0;
+}
+.caseRow {
+  padding: 11px 0;
+}
+.caseRow > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.caseSearch {
+  margin: 18px 0 4px;
+  flex-wrap: nowrap;
+  padding: 3px 12px;
+}
+.caseSearch input {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  width: 100%;
+  padding: 8px;
+}
+.caseList {
+  max-height: 390px;
+  overflow-y: auto;
+  padding-right: 10px;
+}
+.walletReadiness {
+  margin-block: 16px;
+}
+.walletReadiness .actions {
+  margin-block: 12px;
+}
+.walletTest {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+  padding-block: 9px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.walletTest small {
+  grid-column: 1/-1;
+  overflow-wrap: anywhere;
+  color: var(--sub);
+}
+@media (max-width: 800px) {
+  .caseStats {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .caseStats strong {
+    font-size: 20px;
+  }
+  .caseEvent,
+  .caseRow {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .caseFile .piecehead {
+    flex-wrap: wrap;
+  }
+  .caseFile .piecehead small {
+    margin-left: 0;
+  }
+}
