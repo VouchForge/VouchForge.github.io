@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import Page, { entryView } from '../app/page'
-import { studioDraft } from '../app/studio'
+import { LaunchPreview, studioDraft } from '../app/studio'
 import { initial } from '../lib/book'
 import { PACT, USDC } from '../lib/feeds'
 
@@ -62,4 +62,17 @@ test('starting from the homepage creates a new draft, while My drafts reopens th
   assert.equal(studioDraft(book).id, 'saved')
   assert.equal(book.drafts[0].supply, '55')
   assert.equal(book.drafts[0].name, 'Old token')
+})
+
+test('launch preview distinguishes declared allocations from enforced token behavior', () => {
+  const draft = { ...studioDraft(initial), name: 'Test token', symbol: 'TEST', supply: '123456789012345' }
+  const html = renderToStaticMarkup(createElement(LaunchPreview, { draft }))
+  assert.match(html, /Unpublished draft/)
+  assert.match(html, /Test token.*TEST/)
+  assert.match(html, /123456789012345/)
+  assert.match(html, /65% declared/)
+  assert.match(html, /not enforced by mint/)
+  assert.match(html, /full supply goes to the signer/)
+  assert.match(html, /No verified platform fee schedule/)
+  assert.match(html, /costs are shown after a/)
 })

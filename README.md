@@ -25,7 +25,7 @@ From Launchpad, enter a name and ticker or start with a blank draft. Save in Lau
 | PactCheck | Authority and extension checks, owners aggregated by address, trading, sources, explorer links, JSON and CSV export | Solana mainnet reads only. Some tokens have no indexed markets or complete holder list. |
 | PactScore | Five published criteria, prior mints and wallet records | A withheld score means the evidence needs review. A high count cannot establish safety. |
 | PactWatch | Up to 12 wallet/mint pairs, change thresholds, 100 most recent in-app alerts | Samples about once per minute while visible. Changes between polls can be missed. No background notifications. |
-| Launch studio | Save drafts, declare allocations, wallet cap, fees, debt, use of proceeds, bond terms, controls and metadata | A devnet test mint issues the full supply to its signer. The sale, distributions and bond are declarations. |
+| Launch studio | Save drafts, preview declared token details and allocations, and declare wallet cap, fees, debt, use of proceeds, bond terms, controls and metadata | The preview is unpublished and unverified. A devnet test mint issues the full supply to its signer. The sale, distributions and bond are declarations. |
 | Commitments | Append dated self-reports, disputes and linked evidence, export exact record, sign a digest for a devnet mint | A memo proves the signer made a statement. It does not authenticate a project's team or prove delivery. |
 | PactLock | Calculate installments, fund a Streamflow V2 devnet stream, look it up by ID and claim from a second wallet | A preview has no funds. Funding is irreversible. Recipients can withdraw vested tokens and the protocol may settle at completion. |
 

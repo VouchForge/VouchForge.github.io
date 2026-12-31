@@ -386,6 +386,65 @@ export function studioDraft(book: Book, seed?: Pick<Draft, 'name' | 'symbol'>): 
   return { ...empty, wallet: book.profile.wallet, name: seed?.name || '', symbol: seed?.symbol || '' }
 }
 
+export function LaunchPreview({ draft }: { draft: Draft }) {
+  const allocations = [
+    ['Public sale', draft.sale],
+    ['Team', draft.team],
+    ['Treasury', draft.treasury],
+    ['Liquidity', draft.liquidity],
+  ]
+  return (
+    <section className="launch-preview" aria-labelledby="launch-preview-title">
+      <div className="piecehead">
+        <h3 id="launch-preview-title">Token page preview</h3>
+        <span className="flag info">Unpublished draft</span>
+      </div>
+      <p className="fine">
+        Creator-entered information only. This preview is not a published token page or proof of a launch.
+      </p>
+      <p>{draft.description || 'Project purpose not disclosed.'}</p>
+      <div className="fact">
+        <span>Name and ticker</span>
+        <b>{draft.name || 'Undisclosed'}{draft.symbol ? ` (${draft.symbol})` : ''}</b>
+      </div>
+      <div className="fact">
+        <span>Project website</span>
+        <b>{draft.site || 'Undisclosed'}</b>
+      </div>
+      <div className="fact">
+        <span>Planned supply</span>
+        <b>{draft.supply || 'Undisclosed'}{draft.symbol ? ` ${draft.symbol}` : ''}</b>
+      </div>
+      <div className="fact">
+        <span>Decimals</span>
+        <b>{draft.decimals || 'Undisclosed'}</b>
+      </div>
+      <div className="fact">
+        <span>Mint program</span>
+        <b>{draft.classic ? 'Classic SPL' : 'Token-2022'}</b>
+      </div>
+      <div className="fact">
+        <span>Intended launch (UTC)</span>
+        <b>{draft.launch || 'Undisclosed'}</b>
+      </div>
+      {allocations.map(([label, amount]) => (
+        <div className="fact" key={label}>
+          <span>{label} allocation</span>
+          <b>{amount ? `${amount}% declared` : 'Undisclosed'}</b>
+        </div>
+      ))}
+      <p className="fine warn">
+        Allocations, vesting, liquidity terms and address caps are declarations, not enforced by mint
+        creation. The full supply goes to the signer; a lock requires a separate transaction.
+      </p>
+      <p className="fine">
+        No verified platform fee schedule is published. Network and account costs are shown after a
+        successful devnet simulation, before signing.
+      </p>
+    </section>
+  )
+}
+
 export function Studio(props: Props & { seed?: Pick<Draft, 'name' | 'symbol'> }) {
   const { book, setBook, notify, nav } = props
   const [d, setDraft] = useState<Draft>(() => studioDraft(book, props.seed)),
@@ -559,6 +618,7 @@ export function Studio(props: Props & { seed?: Pick<Draft, 'name' | 'symbol'> })
             )}
             {step === 3 && (
               <>
+                <LaunchPreview draft={d} />
                 <h2>{d.name || 'Untitled project'}</h2>
                 <p className="fine">{d.description || 'Purpose not disclosed'}</p>
                 {Object.entries({
