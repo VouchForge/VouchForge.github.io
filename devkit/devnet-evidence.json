@@ -1,0 +1,144 @@
+{
+  "issuer": "4UwGvChzTs14ydMmtDePTDFtZaDUbwvEEoYpvYyEhDUS",
+  "beneficiary": "ELjZoC2DMV42L5eoRp43szmcE69Gyvt6MyNGUAwofh8G",
+  "tokens": [
+    {
+      "standard": "SPL",
+      "mint": "Cn5hNNXRsfmzoT1PHv2UwnZdBNNGK8nXycS1rmjVu5ZR",
+      "streams": [
+        {
+          "address": "8oaUXx9AdUaLSJXDSukYREsqcPVQjP8rajgQZLGyrESY",
+          "principal": "10"
+        },
+        {
+          "address": "GEac4sWpZbi1riFrgccXb8KQUoQweJX5XgAtMQPKfnsi",
+          "principal": "6"
+        }
+      ]
+    },
+    {
+      "standard": "Token-2022",
+      "mint": "4fTUyVFTx8JVYcGmNaiGerpviPsMAzWjQvBKeXSYxZVS",
+      "streams": [
+        {
+          "address": "GLJjn4pGRDkMRPdrLQZASpkKCY926B4djt5JQsB9Lp6",
+          "principal": "10"
+        },
+        {
+          "address": "Gt3346ptGj1xdaz39s9JrS1YysbBkBE5ier4vvGoLBPB",
+          "principal": "6"
+        }
+      ]
+    }
+  ],
+  "txs": [
+    {
+      "action": "launch",
+      "mint": "Cn5hNNXRsfmzoT1PHv2UwnZdBNNGK8nXycS1rmjVu5ZR",
+      "stream": null,
+      "slot": 538965862,
+      "signature": "CQUEgFegVUzfZgFBuwyrhtZfZkvu6qnnxK4T6hz4LLoVGMAC5fHnnJknRjJJwF2kknxW5irF9xKTWy5daHCU8JH",
+      "debitLamports": 1300225
+    },
+    {
+      "action": "launch",
+      "mint": "4fTUyVFTx8JVYcGmNaiGerpviPsMAzWjQvBKeXSYxZVS",
+      "stream": null,
+      "slot": 538965976,
+      "signature": "ZsfQiLpdzpVGsmX1Xibp7rmvAGqWpM3TFGHqsLQfRiYpuqm8fin9qdjKpZh3jWVe8EhXoR7yzqh1VAQGC38Ca4N",
+      "debitLamports": 1998050
+    },
+    {
+      "action": "vesting",
+      "mint": "Cn5hNNXRsfmzoT1PHv2UwnZdBNNGK8nXycS1rmjVu5ZR",
+      "stream": "8oaUXx9AdUaLSJXDSukYREsqcPVQjP8rajgQZLGyrESY",
+      "slot": 538966386,
+      "signature": "5fEHnsPsvwekZZbthtMEbwqdpB2tgP3sQ3XnkMUu9ro8v7MbSCVRYwmBbzKEUeb51JWY1VKfJkDsBpookCPBeL5J",
+      "debitLamports": 15440825
+    },
+    {
+      "action": "vesting",
+      "mint": "4fTUyVFTx8JVYcGmNaiGerpviPsMAzWjQvBKeXSYxZVS",
+      "stream": "GLJjn4pGRDkMRPdrLQZASpkKCY926B4djt5JQsB9Lp6",
+      "slot": 538966465,
+      "signature": "49eGKTr3B3xhqtvqDZX1Gw37K1buoP1A3Z8bPydfQgGje91QNVCehmRT4RDjfMJqUEXPTuNon6UYuJgFbN6UrpHU",
+      "debitLamports": 15466575
+    },
+    {
+      "action": "claim",
+      "mint": "4fTUyVFTx8JVYcGmNaiGerpviPsMAzWjQvBKeXSYxZVS",
+      "stream": "GLJjn4pGRDkMRPdrLQZASpkKCY926B4djt5JQsB9Lp6",
+      "slot": 538967397,
+      "signature": "5JD3nFRcRsnZ1XSpi1nfMernJB51arbL7jjnpoxNahYg8cC2xdAwkJAYaetFUguFDCoC1J4vwFtsnb4vPSrXU4jT",
+      "debitLamports": 5000
+    },
+    {
+      "action": "settle",
+      "mint": "Cn5hNNXRsfmzoT1PHv2UwnZdBNNGK8nXycS1rmjVu5ZR",
+      "stream": "8oaUXx9AdUaLSJXDSukYREsqcPVQjP8rajgQZLGyrESY",
+      "slot": 538967697,
+      "signature": "2RkwTsCew3mQ9uNJL4Nvpm8RMhk5q3tDXPmZXAthnPW5jfsafXzTZtmwwWneMVL3XaAYymcPVHrLEtVisvAwPxMR"
+    },
+    {
+      "action": "settle",
+      "mint": "4fTUyVFTx8JVYcGmNaiGerpviPsMAzWjQvBKeXSYxZVS",
+      "stream": "GLJjn4pGRDkMRPdrLQZASpkKCY926B4djt5JQsB9Lp6",
+      "slot": 538967823,
+      "signature": "5DZ6CzawZxc6Bv1nAx3XE4biaPf3ZfiyWrYa8EgkbpShtCfcWJQTc1sULVmUGcHHxFyMAv9ojXGqm83Uh9vMR1TB"
+    },
+    {
+      "action": "vesting",
+      "mint": "Cn5hNNXRsfmzoT1PHv2UwnZdBNNGK8nXycS1rmjVu5ZR",
+      "stream": "GEac4sWpZbi1riFrgccXb8KQUoQweJX5XgAtMQPKfnsi",
+      "slot": 538967890,
+      "signature": "26PA58Umj6fSXkwxK2hsbfpAuXnP3dsjb929g9ByLU18mwSnLy4Fbba3vZ8MBDeszi8U6UhHrweFZgrSycLPYvpG",
+      "debitLamports": 13931875
+    },
+    {
+      "action": "claim",
+      "mint": "Cn5hNNXRsfmzoT1PHv2UwnZdBNNGK8nXycS1rmjVu5ZR",
+      "stream": "GEac4sWpZbi1riFrgccXb8KQUoQweJX5XgAtMQPKfnsi",
+      "slot": 538968808,
+      "signature": "5mB2jDQQTxVtGARrQuL2a7t9DaJY5YLjf267KNUffbf7eXxUBLf1FtUe23GCVrKAwPLrZGRzXBcM9pmPTgWcQTyA",
+      "debitLamports": 5000
+    },
+    {
+      "action": "vesting",
+      "mint": "4fTUyVFTx8JVYcGmNaiGerpviPsMAzWjQvBKeXSYxZVS",
+      "stream": "Gt3346ptGj1xdaz39s9JrS1YysbBkBE5ier4vvGoLBPB",
+      "slot": 538969096,
+      "signature": "4osNKkvRHB8TJMUA5DvJwkdU18uMPupSBjY34H6P4mGpq5r7kuQnNeB8ocUzfyMsroxPoKqD87XQhxymqLFi3sMQ",
+      "debitLamports": 13931875
+    },
+    {
+      "action": "settle",
+      "mint": "Cn5hNNXRsfmzoT1PHv2UwnZdBNNGK8nXycS1rmjVu5ZR",
+      "stream": "GEac4sWpZbi1riFrgccXb8KQUoQweJX5XgAtMQPKfnsi",
+      "slot": 538969204,
+      "signature": "FqKuJvFsjdcP7ERxppHz415Hb22MC1suwVGnwjdkuHv5wDsb7gn76CYtsvGPdgNvEyhatv9sCY1ihGk3BL6mZ9h"
+    },
+    {
+      "action": "memo",
+      "mint": "Cn5hNNXRsfmzoT1PHv2UwnZdBNNGK8nXycS1rmjVu5ZR",
+      "stream": null,
+      "slot": 538969256,
+      "signature": "51qc1ae9vyypsNQfTDGNGbYYe5aAd31nYSahyUjku6isRVgPi4aAAguc8dBJPe53e6eKC2DmvyQH4d3LduZwL9Gn",
+      "debitLamports": 5000
+    },
+    {
+      "action": "claim",
+      "mint": "4fTUyVFTx8JVYcGmNaiGerpviPsMAzWjQvBKeXSYxZVS",
+      "stream": "Gt3346ptGj1xdaz39s9JrS1YysbBkBE5ier4vvGoLBPB",
+      "slot": 538969926,
+      "signature": "3Gp4ufXpF36v7G5yi89bHUA3FHHi2T8UBNzKNecq1LZnJGGkUFbD4P9nnzWhMGAVN5dtSHVoQTqXUtLNvnJPMnXB",
+      "debitLamports": 5000
+    },
+    {
+      "action": "settle",
+      "mint": "4fTUyVFTx8JVYcGmNaiGerpviPsMAzWjQvBKeXSYxZVS",
+      "stream": "Gt3346ptGj1xdaz39s9JrS1YysbBkBE5ier4vvGoLBPB",
+      "slot": 538970251,
+      "signature": "4R2JoJ4riMgPHZnUbUXhRYK5A6nxREMkKRaJBuAH9mLvqbMsqdECdENe3h5mcuAHuASVkJBMmNk9MMd4NbZHHCEJ"
+    }
+  ]
+}

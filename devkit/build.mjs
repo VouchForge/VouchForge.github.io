@@ -11,6 +11,10 @@ copyFileSync('types/devnet.d.ts', 'devnet.d.mts');
 copyFileSync('types/schedule.d.ts', 'schedule.d.ts');
 const byLicense = new Map();
 const included = Object.entries(metafile.outputs['devnet.mjs'].inputs).filter(([,v])=>v.bytesInOutput > 0);
+for (const [file] of included) {
+  if (file.includes('/bigint-buffer/') && !file.endsWith('/bigint-buffer/dist/browser.js'))
+    throw Error('Only the reviewed browser fallback of bigint-buffer may be bundled.');
+}
 const dirs = new Set(included.map(([file]) => file.match(/^((?:node_modules\/)+(?:.*\/node_modules\/)?(?:@[^/]+\/)?[^/]+)/)?.[1]).filter(Boolean));
 for (const dir of [...dirs].sort()) {
   const {name,version,license} = JSON.parse(readFileSync(dir + '/package.json','utf8'));

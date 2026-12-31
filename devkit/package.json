@@ -4,8 +4,8 @@
   "description": "Devnet-only token launch, vesting and public commitments",
   "scripts": {
     "build": "tsc --target es2022 --lib dom,es2022 --module esnext --moduleResolution bundler --strict --skipLibCheck --declaration --emitDeclarationOnly --outDir types devnet.ts && node build.mjs",
-    "test": "npm run build && node --test test.mjs",
-    "test:protocol": "npm run build && node --test --test-name-pattern=Streamflow test.mjs --protocol"
+    "test": "npm run build && node --test test.mjs *.test.mjs",
+    "test:protocol": "npm run build && node --test stream-protocol.mjs"
   },
   "type": "module",
   "dependencies": {

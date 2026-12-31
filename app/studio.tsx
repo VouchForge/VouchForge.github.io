@@ -1,5 +1,8 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
+import { loadDevnet, checkSigningRelease } from '../scripts/release'
+import { Address } from './receipts'
+import type { StreamView } from '../lib/devnet.mjs'
 import {
   ArrowRight,
   FileDown,
@@ -96,39 +99,7 @@ const empty: Draft = {
 }
 const getError = (e: unknown) =>
   e instanceof Error ? e.message : 'Operation failed. Check your connection and try again.'
-const explorer = (tx: string) => 'https://explorer.solana.com/tx/' + tx + '?cluster=devnet'
-function Receipts({ book }: { book: Book }) {
-  if (!book.receipts.length) return null
-  return (
-    <article className="panel piece">
-      <div className="piecehead">
-        <History />
-        <h3>Devnet activity</h3>
-      </div>
-      {book.receipts.map((x) => (
-        <div className="record" key={x.signature}>
-          <div>
-            <b>
-              {x.kind} · {short(x.mint)}
-            </b>
-            <p className="fine">
-              {new Date(x.at).toLocaleString()} ·{' '}
-              {x.confirmed ? 'Confirmed at submission' : 'Confirmation unknown'}
-            </p>
-            <div className="inline mono">
-              {short(x.digest)}
-              <CopyButton value={x.digest} what="record hash" />
-            </div>
-          </div>
-          <Link href={explorer(x.signature)}>Transaction</Link>
-        </div>
-      ))}
-    </article>
-  )
-}
 function Devnet({
-  book,
-  setBook,
   notify,
   label,
   build,
@@ -153,10 +124,21 @@ function Devnet({
     [kit, setKit] = useState<Kit>(),
     [review, setReview] = useState<{ preview: Preview; hash: string; key: string }>()
   const key = JSON.stringify(record)
+  const current = useRef('')
+  const [accepted, accept] = useState(false)
+  const [message, setMessage] = useState('')
+  useEffect(() => {
+    current.current = disabled ? '' : key
+    accept(false)
+    setMessage('')
+    setReview(undefined)
+    return () => {
+      current.current = ''
+    }
+  }, [key, disabled])
   useEffect(() => {
     let alive = true
-    const url = new URL('./devnet.mjs', document.baseURI).href
-    import(/* @vite-ignore */ url)
+    loadDevnet()
       .then((m) => {
         if (alive) setKit(m as Kit)
       })
@@ -174,29 +156,28 @@ function Devnet({
       setError('')
       setBusy(true)
       setReview(undefined)
-      if (mode === 'connect') setOwner(await kit.connectDevnet())
+      if (mode === 'connect') setOwner(await kit.connectDevnet(checkSigningRelease))
       if (mode === 'preview') {
         if (disabled) throw Error(disabled)
         if (ownerCheck && ownerCheck !== owner)
           throw Error('The connected wallet must match the declared signer.')
+        await checkSigningRelease()
         const hash = await digest(record),
           preview = await build(kit, owner, hash)
+        if (current.current !== key)
+          throw Error('Details changed during simulation. Run the preview again.')
+        accept(false)
         setReview({ preview, hash, key })
       }
       if (mode === 'sign' && p && review) {
-        const res = await kit.submitDevnet(p)
-        const receipt = {
-          at: Date.now(),
-          kind: p.kind,
-          mint: p.mint,
-          owner,
+        if (!accepted || disabled) throw Error('Review the full details before signing.')
+        const res = await kit.submitDevnet(p, {
           digest: review.hash,
-          signature: res.signature,
-          confirmed: res.confirmed,
-          stream: p.stream || '',
-        }
-        setBook((b) => ({ ...b, receipts: [receipt, ...b.receipts].slice(0, 50) }))
-        notify(res.confirmed ? 'Confirmed on devnet' : 'Submitted · check the explorer before retrying')
+          guard: checkSigningRelease,
+          current: () => current.current === key,
+        })
+        setMessage(res.detail + ' View devnet receipts below.')
+        notify('Devnet · ' + res.status)
       }
     } catch (e) {
       setError(getError(e))
@@ -221,7 +202,7 @@ function Devnet({
           <div className="fact">
             <span>Signer</span>
             <b className="mono">
-              {short(owner, 7)} <CopyButton value={owner} />
+              {owner} <CopyButton value={owner} />
             </b>
           </div>
         )}
@@ -232,15 +213,62 @@ function Devnet({
             <div className="fact">
               <span>Mint</span>
               <b className="mono">
-                {short(p.mint, 7)} <CopyButton value={p.mint} />
+                {p.mint} <CopyButton value={p.mint} />
               </b>
             </div>
             {p.stream && (
               <div className="fact">
                 <span>Stream</span>
                 <b className="mono">
-                  {short(p.stream, 7)} <CopyButton value={p.stream} />
+                  {p.stream} <CopyButton value={p.stream} />
                 </b>
+              </div>
+            )}
+            <Address title="Program" value={p.program} />
+            {p.recipient && (
+              <Address title={p.kind === 'launch' ? 'Initial owner' : 'Beneficiary'} value={p.recipient} />
+            )}
+            {p.amount && (
+              <div className="fact">
+                <span>
+                  {p.kind === 'launch'
+                    ? 'Issued to signer'
+                    : p.kind === 'claim'
+                      ? 'Claim credit'
+                      : 'Principal'}
+                </span>
+                <b>{p.amount} tokens</b>
+              </div>
+            )}
+            {p.kind === 'launch' && (
+              <p className="fine warn">
+                Mint and freeze authority will be permanently disabled. All supply goes to the signer. No
+                allocations or locks are funded.
+              </p>
+            )}
+            {p.kind === 'vesting' && (
+              <p className="fine warn">
+                Funding is irreversible. Verify the beneficiary can use this wallet. The schedule digest
+                stays local.
+              </p>
+            )}
+            {p.kind === 'vesting' && p.first && p.end && <Timing first={p.first} end={p.end} />}
+            {p.kind === 'claim' && (
+              <p className="fine">
+                The protocol takes its fee from prepaid escrow as tokens vest. The exact fee may change
+                before settlement.
+              </p>
+            )}
+            {p.stream && (
+              <p className="fine">
+                Streamflow may settle the remaining balance automatically at the end. Check the stream
+                before claiming.
+              </p>
+            )}
+            {p.feeTokens != null && (
+              <div className="fact">
+                <span>{p.kind === 'claim' ? 'Maximum prepaid fee remaining' : 'Stream fee'}</span>
+                <b>{p.feeTokens} tokens</b>
               </div>
             )}
             <details className="recordJson">
@@ -250,8 +278,12 @@ function Devnet({
               </pre>
             </details>
             <div className="fact">
-              <span>Estimated total debit</span>
+              <span>Reviewed SOL debit</span>
               <b>{p.estimatedDebitLamports / 1e9} test SOL</b>
+            </div>
+            <div className="fact">
+              <span>App simulation limit</span>
+              <b>{p.limitLamports / 1e9} test SOL</b>
             </div>
             <div className="fact">
               <span>Network fee included</span>
@@ -259,7 +291,7 @@ function Devnet({
             </div>
             {p.tokenDebit && (
               <div className="fact">
-                <span>Tokens including fees</span>
+                <span>Total debit including fees</span>
                 <b>{p.tokenDebit}</b>
               </div>
             )}
@@ -274,8 +306,13 @@ function Devnet({
               <Download size={15} />
               Save exact record
             </button>
+            <label className="approveLine">
+              <input type="checkbox" checked={accepted} onChange={(e) => accept(e.target.checked)} />I
+              checked the full addresses, terms and costs on Solana devnet.
+            </label>
           </div>
         )}
+        {message && <p role="status">{message}</p>}
         {error && (
           <p role="alert" className="bad">
             {error}
@@ -290,7 +327,11 @@ function Devnet({
           ) : (
             <>
               {p ? (
-                <button className="btn primary" disabled={busy || !!disabled} onClick={() => run('sign')}>
+                <button
+                  className="btn primary"
+                  disabled={busy || !!disabled || !accepted}
+                  onClick={() => run('sign')}
+                >
                   <KeyRound size={16} />
                   Sign and submit on devnet
                 </button>
@@ -319,7 +360,6 @@ function Devnet({
           {busy && <span role="status">Working…</span>}
         </div>
       </article>
-      <Receipts book={book} />
     </>
   )
 }
@@ -624,10 +664,181 @@ export function Studio(props: Props) {
   )
 }
 const utc = (s: string) => new Date(s + ':00Z').toISOString()
+function Timing({ first, end }: { first: string; end: string }) {
+  return (
+    <>
+      {[
+        ['First unlock', first],
+        ['Final unlock', end],
+      ].map(([title, s]) => (
+        <div key={title} className="fact">
+          <span>{title}</span>
+          <b>
+            {s.replace('T', ' ').slice(0, 19)} UTC
+            <br />
+            <small>{new Date(s).toLocaleString()} local</small>
+          </b>
+        </div>
+      ))}
+    </>
+  )
+}
+function Claim(props: Props) {
+  const [id, write] = useState(''),
+    [amount, setAmount] = useState(''),
+    [loading, busy] = useState(false)
+  const [info, setInfo] = useState<StreamView>(),
+    [problem, fail] = useState('')
+  const stream = id.trim()
+  async function inspect() {
+    busy(true)
+    fail('')
+    setInfo(undefined)
+    setAmount('')
+    try {
+      const kit = await loadDevnet()
+      const result = await kit.inspectStream(stream)
+      setInfo(result)
+      if (result.available !== '0') setAmount(result.available)
+    } catch (e) {
+      fail(getError(e))
+    } finally {
+      busy(false)
+    }
+  }
+  return (
+    <div className="studioGrid">
+      <div className="stack">
+        <article className="panel piece">
+          <div className="piecehead">
+            <LockKeyhole />
+            <h3>Find a devnet stream</h3>
+          </div>
+          <p className="fine">
+            Use the stream address from a PactLaunch funding receipt. You can check custody and unlocks
+            without a wallet.
+          </p>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              void inspect()
+            }}
+          >
+            <label className="field">
+              <span>Stream ID</span>
+              <input
+                disabled={loading}
+                value={id}
+                maxLength={48}
+                placeholder="Streamflow devnet address"
+                autoComplete="off"
+                onChange={(e) => {
+                  write(e.target.value)
+                  setInfo(undefined)
+                  fail('')
+                }}
+              />
+            </label>
+            <button className="btn bottom" disabled={!valid(stream) || loading}>
+              {loading ? 'Reading devnet…' : info ? 'Refresh stream' : 'Check stream'}
+            </button>
+          </form>
+          {problem && (
+            <p className="bad" role="alert">
+              {problem}
+            </p>
+          )}
+          {info && (
+            <>
+              <Address title="Beneficiary" value={info.recipient} />
+              <Address title="Mint" value={info.mint} />
+              <Address title="Sender" value={info.sender} />
+              {info.available !== '0' && (
+                <Field title="Tokens to claim" value={amount} onChange={setAmount} />
+              )}
+              <button
+                className="textButton bottom"
+                onClick={() => download('PactLaunch_stream.json', { network: 'devnet', ...info })}
+              >
+                <Download size={14} />
+                Save stream details
+              </button>
+            </>
+          )}
+        </article>
+        {info && info.available !== '0' && (
+          <Devnet
+            {...props}
+            ownerCheck={info.recipient}
+            disabled={!amount ? 'Enter the amount to withdraw.' : ''}
+            label="Claim vested tokens"
+            summary="Only the recorded beneficiary can sign. Refresh after finalization to see the remaining amount."
+            record={{
+              network: 'devnet',
+              stream,
+              mint: info.mint,
+              recipient: info.recipient,
+              amount,
+              previous: info.withdrawn,
+            }}
+            build={async (kit, owner) => {
+              const q = await kit.buildClaim({ owner, stream, amount })
+              if (q.streamInfo?.withdrawn !== info.withdrawn || q.mint !== info.mint)
+                throw Error('Stream changed. Check the stream again before previewing.')
+              return q
+            }}
+          />
+        )}
+      </div>
+      <aside className="stack">
+        <article className="panel piece">
+          <h3>{info?.closed ? 'Fully claimed' : 'Available to claim'}</h3>
+          {info ? (
+            <>
+              <h2>{info.available}</h2>
+              <p className="fine">Tokens available at finalized slot {info.slot}</p>
+              <div className="fact">
+                <span>Original principal</span>
+                <b>{info.total}</b>
+              </div>
+              <div className="fact">
+                <span>Claimed</span>
+                <b>{info.withdrawn}</b>
+              </div>
+              <div className="fact">
+                <span>Remaining</span>
+                <b>{info.remaining}</b>
+              </div>
+              <Timing first={info.first} end={info.end} />
+              <Link href={'https://explorer.solana.com/address/' + stream + '?cluster=devnet'}>
+                Stream account
+              </Link>
+            </>
+          ) : (
+            <p className="fine">
+              Enter a stream ID to see the recipient, principal and finalized balance. Only fixed-rate
+              PactLaunch devnet streams are supported.
+            </p>
+          )}
+        </article>
+        <article className="panel piece">
+          <h3>Recover on another device</h3>
+          <p className="fine">
+            Keep the stream ID and use the original beneficiary wallet. If this app is unavailable, use a
+            compatible Streamflow devnet withdrawal client. Never share your recovery phrase.
+          </p>
+          <Link href="https://github.com/streamflow-finance/js-sdk/tree/master/packages/stream">
+            Streamflow client documentation
+          </Link>
+        </article>
+      </aside>
+    </div>
+  )
+}
 export function Locks(props: Props) {
-  const { book } = props
+  const [mode, setMode] = useState<'vest' | 'claim'>('vest')
   const [input, set] = useState({
-      mint: book.receipts.find((x) => x.kind === 'launch')?.mint || '',
+      mint: '',
       recipient: '',
       amount: '',
       decimals: '6',
@@ -669,109 +880,138 @@ export function Locks(props: Props) {
     (!valid(input.mint) || !valid(input.recipient)
       ? 'Supply both a devnet mint and a recipient wallet to simulate.'
       : '')
-  return (
-    <div className="studioGrid">
-      <div className="stack">
-        <article className="panel piece">
-          <div className="piecehead">
-            <CalendarClock />
-            <h3>Vesting schedule</h3>
-          </div>
-          <p className="fine">
-            Use a devnet mint with fixed supply. All times are UTC. The first installment unlocks one period
-            after the cliff.
-          </p>
-          <div className="formGrid">
-            {field('mint', 'Devnet mint', 'text', true)}
-            {field('recipient', 'Beneficiary address', 'text', true)}
-            {field('amount', 'Tokens to vest')}
-            {field('decimals', 'Mint decimals')}
-            {field('start', 'Start', 'datetime-local')}
-            {field('cliff', 'Cliff', 'datetime-local')}
-            {field('end', 'End', 'datetime-local')}
-            <Field
-              kind="datetime-local"
-              title="Calculate as of (blank for now)"
-              value={asOf}
-              onChange={when}
-            />
-          </div>
-          <button
-            className="btn bottom"
-            disabled={!calc}
-            onClick={() =>
-              download('PactLock_schedule.json', {
-                status: 'Unfunded plan',
-                record,
-                calculatedAt: asOf ? utc(asOf) : new Date().toISOString(),
-                calc,
-              })
-            }
-          >
-            <Download size={15} />
-            Export schedule
-          </button>
-        </article>
-        <Devnet
-          {...props}
-          disabled={problem}
-          record={record}
-          label="Fund test vesting"
-          summary={
-            'Streamflow V2 · ' +
-            (input.amount || '0') +
-            ' tokens to ' +
-            short(input.recipient) +
-            '. Neither party can cancel. Start at least two minutes in the future. Fees are included in the simulation. Claim through a compatible Streamflow devnet client.'
-          }
-          build={(kit, owner) =>
-            kit.buildVesting({ owner, ...plan!, mint: input.mint, recipient: input.recipient })
-          }
-        />
-      </div>
-      <aside className="stack">
-        <article className="panel piece">
-          <div className="piecehead">
-            <LockKeyhole />
-            <h3>Release preview</h3>
-          </div>
-          {err || !calc ? (
-            <p className="fine">{err}</p>
-          ) : (
-            <>
-              <h2>{calc.vested}</h2>
-              <p className="fine">Tokens vested at the selected time</p>
-              <div className="tradeBar">
-                <div style={{ width: (100 * Number(calc.vested)) / Number(input.amount) + '%' }} />
-              </div>
-              {Object.entries({
-                Remaining: calc.remaining,
-                Installments: calc.installments,
-                'Tokens per release': calc.amountPerPeriod,
-                'Interval (seconds)': calc.periodSeconds,
-                'Next unlock (UTC)': calc.nextUnlock?.replace('T', ' ').slice(0, 19) || 'Complete',
-              }).map(([key, v]) => (
-                <div key={key} className="fact">
-                  <span>{key}</span>
-                  <b>{v}</b>
-                </div>
-              ))}
-            </>
-          )}
-        </article>
-        <article className="panel piece">
-          <h3>What’s locked?</h3>
-          <p className="fine">
-            A schedule is a calculation. Confirm the stream on the devnet explorer before treating it as
-            funded. This tool cannot lock existing mainnet PACT.
-          </p>
-          <p className="fine">
-            Separate PactLock contract code for time locks and performance bonds is under development. It
-            has no live vaults here.
-          </p>
-        </article>
-      </aside>
+  const switcher = (
+    <div className="segment">
+      <button aria-pressed={mode === 'vest'} onClick={() => setMode('vest')}>
+        Fund vesting
+      </button>
+      <button aria-pressed={mode === 'claim'} onClick={() => setMode('claim')}>
+        Claim tokens
+      </button>
     </div>
+  )
+  if (mode === 'claim')
+    return (
+      <>
+        {switcher}
+        <Claim {...props} />
+      </>
+    )
+  return (
+    <>
+      {switcher}
+      <div className="studioGrid">
+        <div className="stack">
+          <article className="panel piece">
+            <div className="piecehead">
+              <CalendarClock />
+              <h3>Vesting schedule</h3>
+            </div>
+            <p className="fine">
+              Use a devnet mint with fixed supply. All times are UTC. The first installment unlocks one
+              period after the cliff.
+            </p>
+            <div className="formGrid">
+              {field('mint', 'Devnet mint', 'text', true)}
+              {field('recipient', 'Beneficiary address', 'text', true)}
+              {field('amount', 'Tokens to vest')}
+              {field('decimals', 'Mint decimals')}
+              {field('start', 'Start', 'datetime-local')}
+              {field('cliff', 'Cliff', 'datetime-local')}
+              {field('end', 'End', 'datetime-local')}
+              <Field
+                kind="datetime-local"
+                title="Calculate as of (blank for now)"
+                value={asOf}
+                onChange={when}
+              />
+            </div>
+            <button
+              className="btn bottom"
+              disabled={!calc}
+              onClick={() =>
+                download('PactLock_schedule.json', {
+                  status: 'Unfunded plan',
+                  record,
+                  calculatedAt: asOf ? utc(asOf) : new Date().toISOString(),
+                  calc,
+                })
+              }
+            >
+              <Download size={15} />
+              Export schedule
+            </button>
+          </article>
+          <Devnet
+            {...props}
+            disabled={problem}
+            record={record}
+            label="Fund test vesting"
+            summary={
+              'Streamflow V2 · ' +
+              (input.amount || '0') +
+              ' tokens to ' +
+              (input.recipient || 'a separate beneficiary') +
+              '. Neither party can cancel. Start at least two minutes in the future. Fees are included in the simulation. Use Claim tokens with the stream ID.'
+            }
+            build={(kit, owner) =>
+              kit.buildVesting({ owner, ...plan!, mint: input.mint, recipient: input.recipient })
+            }
+          />
+        </div>
+        <aside className="stack">
+          <article className="panel piece">
+            <div className="piecehead">
+              <LockKeyhole />
+              <h3>Release preview</h3>
+            </div>
+            {err || !calc ? (
+              <p className="fine">{err}</p>
+            ) : (
+              <>
+                <h2>{calc.vested}</h2>
+                <p className="fine">Tokens vested at the selected time</p>
+                <div className="tradeBar">
+                  <div style={{ width: (100 * Number(calc.vested)) / Number(input.amount) + '%' }} />
+                </div>
+                {calc.installments === 1 && (
+                  <p className="warn">Single payment. Nothing unlocks until the end date.</p>
+                )}
+                {plan && (
+                  <Timing
+                    first={new Date(Date.parse(plan.cliff) + calc.periodSeconds * 1000).toISOString()}
+                    end={plan.end}
+                  />
+                )}
+                {Object.entries({
+                  Remaining: calc.remaining,
+                  Installments: calc.installments,
+                  'Tokens per release': calc.amountPerPeriod,
+                  'Interval (seconds)': calc.periodSeconds,
+                  'Next unlock (UTC)': calc.nextUnlock?.replace('T', ' ').slice(0, 19) || 'Complete',
+                }).map(([key, v]) => (
+                  <div key={key} className="fact">
+                    <span>{key}</span>
+                    <b>{v}</b>
+                  </div>
+                ))}
+              </>
+            )}
+          </article>
+          <article className="panel piece">
+            <h3>What’s locked?</h3>
+            <p className="fine">
+              A schedule is a calculation. Confirm the stream on the devnet explorer before treating it as
+              funded. This tool cannot lock existing mainnet PACT.
+            </p>
+            <p className="fine">
+              Separate PactLock contract code for time locks and performance bonds is under development. It
+              has no live vaults here.
+            </p>
+          </article>
+        </aside>
+      </div>
+    </>
   )
 }
 export function Promises(props: Props) {

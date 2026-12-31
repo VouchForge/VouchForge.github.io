@@ -2,6 +2,7 @@
 
 ## Before merging this branch
 
+- Review the [test receipts](docs/DEVNET_EVIDENCE.md), [signing policy and deployment controls](docs/RELEASE_CONTROLS.md) and the remaining owner actions. Test both signing states and validate the manifest on a clean build.
 - Review the Pages workflow diff. Check that Pages uses GitHub Actions and only the compiled dist directory is published. Confirm both job results on the actual repository. A merge into main can replace the public site.
 - Confirm the project owner approves the name, artwork, creator attribution, social links, source licenses and any user-facing domains.
 - Compare PACT launch slots, mint, owner addresses, supply and swap values with explorer records. Check current providers separately. Test partial provider failures, a wallet passed instead of a mint, an unrelated Solana token and an illiquid token. Check that no unavailable report earns a score.
@@ -26,7 +27,7 @@ Keep ratings independent of payments, promotion, disclosure volume or use of thi
 
 ## Before any real asset custody
 
-No mainnet release is included. The Anchor source is an independent prototype. It still needs an approved program ID, a reproducible SBF build, end-to-end validator tests covering deposits and all payout paths, independent smart-contract and client review, a controlled upgrade policy, recovery procedures and monitoring. The Streamflow integration additionally depends on a third-party program and a recipient claim client.
+No mainnet release is included. The Anchor source is an independent prototype. It still needs an approved program ID, a reproducible SBF build, end-to-end validator tests covering deposits and all payout paths, independent smart-contract and client review, a controlled upgrade policy, recovery procedures and monitoring. The Streamflow integration depends on a third-party upgradeable program. Rehearse recovery using the built-in recipient flow and a separate compatible client before relying on it. Confirm the actual deployment, fees and permissions on the target network independently.
 
 Before describing a bond as protection, define evidence standards, verifier independence, challenge rights, remedies and deadlines. The current prototype has a designated beneficiary and a verifier. It has no pro rata investor claims or appeal tribunal. Review jurisdictional, privacy and consumer obligations before offering any public service involving funds.
 
