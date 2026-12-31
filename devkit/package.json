@@ -21,5 +21,13 @@
     "esbuild": "0.25.12",
     "@types/node": "22.19.19"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "@solana/web3.js@1.98.4": {
+      "jayson": "5.1.2"
+    },
+    "@solana/buffer-layout-utils@0.2.0": {
+      "bigint-buffer": "npm:@layerzerolabs/bigint-buffer-shim@4.0.28"
+    }
+  }
 }

@@ -20,6 +20,11 @@ if (!existsSync(marker) || readFileSync(marker, 'utf8') !== version) {
   writeFileSync(marker, version)
 }
 npm('run', 'build')
+// Fail early when the public UI types drift from the signed code.
+const declarations = readFileSync(join(kit, 'devnet.d.mts'), 'utf8')
+if (declarations !== readFileSync(new URL('../lib/devnet.d.mts', import.meta.url), 'utf8')) {
+  throw Error('Review the changed devnet interface and update lib/devnet.d.mts before release.')
+}
 // An older build copied a standalone executable here. It is now part of the SRI-bound entry.
 rmSync(new URL('../public/devnet.mjs', import.meta.url), { force: true })
 copyFileSync(join(kit, 'THIRD_PARTY_NOTICES.txt'), new URL('../public/THIRD_PARTY_NOTICES.txt', import.meta.url))

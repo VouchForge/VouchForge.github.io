@@ -1,6 +1,6 @@
 # PactLaunch
 
-PactLaunch is a Solana research workspace with a separate devnet creator studio. It starts on the PACT mint `C1UFdNPCQwecqTwkDacrSWXzrwBipf6qEJL4Hxznpump`. The original prototype remains in the history at `f4cdd97`.
+PactLaunch opens on a Solana token launchpad. Start a draft, set the supply and allocations, and plan vesting. Wallet actions are limited to devnet. The project token is $PACT on mainnet, mint `C1UFdNPCQwecqTwkDacrSWXzrwBipf6qEJL4Hxznpump`. The original prototype remains in the history at `f4cdd97`.
 
 ## Start here
 
@@ -17,6 +17,8 @@ Open the local URL printed by Vite. For editing, use `npm run dev`. The first bu
 
 ## Workflows
 
+From Launchpad, enter a name and ticker or start with a blank draft. Save in Launch studio. **My drafts** resumes the latest save without replacing it when you start a new token. The ticker preview is decorative. No PACT balance or wallet connection is required to draft. Open **Research** to check any mainnet mint or **$PACT** for the project disclosures. Existing user-configured PactWatch monitors remain active while the app is visible.
+
 | View | Evidence or action | Important boundary |
 | --- | --- | --- |
 | Overview | Price, capitalization, volume, liquidity, holdings, creator balance, archived swaps and pool candles | Provider times can differ. The launch series is a dated, trade-by-trade record. |
@@ -29,11 +31,15 @@ Open the local URL printed by Vite. For editing, use `npm run dev`. The first bu
 
 ### Review the PACT test case
 
-1. Switch between Live report and Launch snapshot. The snapshot ends at Solana slot 487976754 on December 30, 2026 at 23:26:39 UTC. See PactCheck → Ledger for the 19 explorer links. The launch price and market cap are separate listing observations. The USD chart approximates per-swap execution price from rounded dollar values.
+1. Select **Token report** on Launchpad. Switch between Live report and Launch snapshot. The snapshot ends at Solana slot 487976754 on December 30, 2026 at 23:26:39 UTC. See PactCheck → Ledger for the 19 explorer links. The launch price and market cap are separate listing observations. The USD chart approximates per-swap execution price from rounded dollar values.
 2. Compare outside-curve and total supply. The inventory calculation removes only identified Pump.fun bonding curve tokens. A wallet balance change can be a transfer, a swap or another movement. Confirm the transaction before assigning a cause.
 3. Review the creator, associated launches, concentration and warnings. Provider flags are third-party claims. Inspect the underlying public evidence before making any attribution or dispute. A new site, a signed plan or a testnet receipt cannot settle an existing mainnet warning.
 4. Paste another token or try USDC. Check Sources and retrieval times. An absent field, a zero balance and an unresponsive provider are separate states. The request adapters sometimes retain a recent holder or risk response for up to five minutes during failures. That state is labeled and prevents a score.
 5. Save a token, create a wallet watch, and export a report. Save a draft and reload. Test token amount and allocation bounds before connecting a wallet.
+
+## PACT disclosure and treasury review
+
+Open **PactCheck → Disclosures** on the PACT mint. The page separates current provider fields from the dated [evidence](docs/PACT_EVIDENCE.md). It includes a searchable prior-mint list and a public export. This page does not give PACT credit toward a score. Read the [treasury proposal](docs/PACT_TREASURY.md), [provider review request](docs/RUGCHECK_REVIEW.md), [release review](docs/SECURITY_REVIEW.md) and [Phantom rehearsal](docs/PHANTOM_TEST.md) before proposing a release. The public mainnet scanner remains read-only.
 
 ## Storage and hosting
 
@@ -66,7 +72,7 @@ npm test
 cargo test --locked -p pact-lock --lib
 ```
 
-See [public devnet results](docs/DEVNET_EVIDENCE.md) and [release controls and pause procedure](docs/RELEASE_CONTROLS.md). Run `npm --prefix devkit run test:protocol` separately for signed local tests against the pinned devnet executable. Validate the planned release using [the review checklist](RELEASE.md). GitHub Actions runs read-only validation on branch pushes and pull requests. Only a push to the original repository's main branch can publish the checked dist directory, after both validation jobs succeed. Pushing this review branch does not update Pages.
+See [public devnet results](docs/DEVNET_EVIDENCE.md) and [release controls and pause procedure](docs/RELEASE_CONTROLS.md). Run `npm --prefix devkit run test:protocol` separately for signed local tests against the pinned devnet executable. Validate the planned release using [the review checklist](RELEASE.md). GitHub Actions runs read-only validation on branch pushes and pull requests. Only the original repository's current main branch can publish the checked dist directory, after both validation jobs succeed. A manual pause run can publish the signing-disabled policy. Pages builds default to paused until the owner opts into devnet. Pushing this review branch does not update Pages.
 
 ## Sources
 

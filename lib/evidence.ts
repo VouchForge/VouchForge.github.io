@@ -490,7 +490,7 @@ export async function walletEvidence(
         try {
           const tx = await rpc(
             'getTransaction',
-            [x.signature, { commitment, encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }],
+            [x.signature, { commitment, encoding: 'jsonParsed', maxSupportedTransactionVersion: 1 }],
             1900,
           )
           return classifyEvent(tx, x, owner, mint)

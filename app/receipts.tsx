@@ -126,6 +126,23 @@ export function Receipts({ book }: { book: Book }) {
           {notice}
         </p>
       )}
+      {rows.length > 0 && (
+        <div className="actions">
+          <button
+            className="btn"
+            onClick={() =>
+              download('PactLaunch_devnet_receipts.json', {
+                network: 'devnet',
+                exportedAt: new Date().toISOString(),
+                receipts: rows,
+              })
+            }
+          >
+            <Download size={14} /> Save all {rows.length} {rows.length === 1 ? 'receipt' : 'receipts'}
+          </button>
+          <small>Contains wallet addresses and public transaction details. Excludes private drafts.</small>
+        </div>
+      )}
       {rows.map((x) => (
         <details className="recordJson" key={x.signature}>
           <summary>

@@ -25,11 +25,33 @@ const terms = schedule({
   cliff: '2027-01-01T01:00:00Z',
   end: '2027-01-01T02:00:00Z',
 })
+test('signature guard refuses an unrecognized full executable with matching headers', async (t) => {
+  const result = attestationFixture()
+  for (const item of result.value) {
+    const bytes = Buffer.alloc(item.space)
+    Buffer.from(item.data[0], 'base64').copy(bytes)
+    item.data[0] = bytes.toString('base64')
+  }
+  t.mock.method(globalThis, 'fetch', async (_url, options) => {
+    const { id, params } = JSON.parse(options.body)
+    assert.equal(params[1].dataSlice, undefined)
+    return Response.json({ id, jsonrpc: '2.0', result })
+  })
+  await assert.rejects(attestStreamflow(true), /executable differs/)
+})
+
 function fixture(program = TOKEN_2022_PROGRAM_ID) {
   const lock = streamV2(owner, recipient, mint, program, terms, 0x12345678)
   const sender = Buffer.alloc(165)
   sender.writeBigUInt64LE(1000000000n, 64)
-  const accounts = [{ lamports: 1e10 }, { data: [sender.toString('base64'), 'base64'] }, null, null, null, null]
+  const accounts = [
+    { lamports: 1e10 },
+    { data: [sender.toString('base64'), 'base64'] },
+    null,
+    null,
+    null,
+    null,
+  ]
   simulateFunding({ instructions: [lock.instruction] }, accounts)
   const read = (i) => ({
     ...accounts[i],
@@ -102,8 +124,8 @@ test('fixed devnet fee plus principal and rent reconcile exactly under either to
 
 test('reject altered escrow, treasury, recipient, schedule, permissions and fee data', () => {
   for (const offset of [
-    0, 8, 17, 25, 33, 49, 81, 113, 145, 177, 209, 241, 273, 305, 313, 321, 325, 357, 389, 409, 417, 425, 433,
-    441, 449, 457, 458, 459, 460, 461, 462, 539, 540, 545, 546, 671, 680, 704, 746, 778,
+    0, 8, 17, 25, 33, 49, 81, 113, 145, 177, 209, 241, 273, 305, 313, 321, 325, 357, 389, 409, 417, 425,
+    433, 441, 449, 457, 458, 459, 460, 461, 462, 539, 540, 545, 546, 671, 680, 704, 746, 778,
   ]) {
     const { meta, funding } = fixture()
     meta.data[offset] ^= 1

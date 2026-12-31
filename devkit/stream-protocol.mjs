@@ -26,7 +26,7 @@ const end = '2027-01-01T02:00:00Z'
 const decimals = 6
 const fee = 5000
 
-await attestStreamflow()
+await attestStreamflow(true)
 
 for (const program of [TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID]) {
   const standard = program.equals(TOKEN_PROGRAM_ID) ? 'SPL' : 'Token-2022'

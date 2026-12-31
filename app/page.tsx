@@ -16,6 +16,7 @@ import {
   FileSpreadsheet,
   History,
   LayoutDashboard,
+  ChartNoAxesCombined,
   LockKeyhole,
   Menu,
   Plus,
@@ -46,23 +47,26 @@ import { useBook } from './storage'
 import { Watch, Score, useMonitor } from './watch'
 import { Studio, Profile, Promises, Locks } from './studio'
 import { Receipts } from './receipts'
+import { PactDisclosures } from './pact'
+import { Launchpad, type TokenIdentity } from './launchpad'
 
 const menus = [
   {
-    title: 'Research',
-    items: [
-      ['Overview', LayoutDashboard],
-      ['PactCheck', ScanLine],
-      ['PactScore', UserRoundCheck],
-      ['PactWatch', Radio],
-    ],
-  },
-  {
     title: 'Create',
     items: [
+      ['Launchpad', LayoutDashboard],
       ['Launch studio', Rocket],
       ['PactLock', LockKeyhole],
       ['Commitments', FileCheck2],
+    ],
+  },
+  {
+    title: 'Research',
+    items: [
+      ['Overview', ChartNoAxesCombined],
+      ['PactCheck', ScanLine],
+      ['PactScore', UserRoundCheck],
+      ['PactWatch', Radio],
     ],
   },
   {
@@ -162,6 +166,11 @@ function Review({ r, go, nav }: { r: Report; go: (s: string) => void; nav: (s: s
           <button className="textButton" onClick={() => nav('PactScore')}>
             Creator history <ArrowRight size={15} />
           </button>
+          {r.mint === PACT && (
+            <button className="textButton" onClick={() => go('Disclosures')}>
+              PACT disclosures <ArrowRight size={15} />
+            </button>
+          )}
           <button className="btn" onClick={() => nav('PactWatch')}>
             <Bell size={15} />
             Watch wallet
@@ -231,10 +240,31 @@ function Guide() {
     </div>
   )
 }
+const paths = new Map([
+  ['studio', 'Launch studio'],
+  ['vesting', 'PactLock'],
+  ['commitments', 'Commitments'],
+  ['guide', 'Guide'],
+  ['workspace', 'Profile'],
+  ['research', 'Overview'],
+])
+
+export function entryView(search: string) {
+  const params = new URLSearchParams(search)
+  const mint = params.get('mint')
+  if (mint) {
+    const display = mint.slice(0, 80)
+    if (!valid(mint)) return { view: 'Overview', invalid: display }
+    const disclosures = mint === PACT && params.get('report') === 'disclosures'
+    return { view: disclosures ? 'PactCheck' : 'Overview', mint, disclosures }
+  }
+  return { view: paths.get(params.get('view') || '') || 'Launchpad' }
+}
+
 export default function Page() {
   const { book, setBook, status, ready } = useBook()
-  useMonitor(book, setBook, ready)
-  const [view, setView] = useState('Overview'),
+  const [launchSeed, setLaunchSeed] = useState<TokenIdentity>()
+  const [view, setView] = useState('Launchpad'),
     [tab, setTab] = useState('Checks'),
     [m, mint] = useState(PACT),
     [b, setB] = useState<Bundle>({}),
@@ -258,6 +288,8 @@ export default function Page() {
   const isScan = view === 'PactCheck' || view === 'Overview',
     starred = book.stars.some((x) => x.mint === m),
     unread = book.alerts.filter((x) => !x.read).length
+  const needsReport = isScan || view === 'PactWatch' || view === 'PactScore'
+  useMonitor(book, setBook, ready)
   const ok = Object.values(b).filter((p) => p.v && !p.v.invalid && !p.fallbackAt).length
   function notify(s: string) {
     say(s)
@@ -271,10 +303,30 @@ export default function Page() {
     suggesting(false)
     window.scrollTo({ top: 0 })
     if (s === 'PactCheck') setTab('Checks')
+    if (s !== 'Launch studio') setLaunchSeed(undefined)
+    const url = new URL(location.href)
+    url.searchParams.delete('report')
+    url.searchParams.delete('view')
+    if (s !== 'Overview' && s !== 'PactCheck') url.searchParams.delete('mint')
+    if ((s === 'Overview' || s === 'PactCheck') && !err) url.searchParams.set('mint', m)
+    const path = [...paths].find(([, v]) => v === s)
+    if (path && !url.searchParams.has('mint')) url.searchParams.set('view', path[0])
+    if (s === 'Launchpad') {
+      write('')
+      fail('')
+    }
+    if (view === 'Launchpad' && s !== view) window.history.pushState(null, '', url)
+    else window.history.replaceState(null, '', url)
   }
   function go(s: string) {
     nav('PactCheck')
     setTab(s)
+    if (s === 'Disclosures' && m === PACT) {
+      const url = new URL(location.href)
+      url.searchParams.set('mint', PACT)
+      url.searchParams.set('report', 'disclosures')
+      window.history.replaceState(null, '', url)
+    }
   }
   function openMint(v: string) {
     const id = v.trim()
@@ -301,14 +353,26 @@ export default function Page() {
     window.history.replaceState(null, '', url)
   }
   useEffect(() => {
-    const q = new URLSearchParams(location.search).get('mint')
-    if (q && valid(q)) mint(q)
-    else if (q) {
-      write(q.slice(0, 80))
-      fail('Invalid mint in URL. Showing the PACT example.')
-      suggesting(true)
+    function restore() {
+      const route = entryView(location.search)
+      setLaunchSeed(undefined)
+      setView(route.view)
+      toggle(false)
+      showExport(false)
+      setTab(route.disclosures ? 'Disclosures' : 'Checks')
+      mint(route.mint || PACT)
+      setB({})
+      stamp(0)
+      busy(true)
+      record(false)
+      write(route.invalid || '')
+      fail(route.invalid ? 'Invalid mint in URL. Showing the PACT example.' : '')
+      suggesting(!!route.invalid)
+      update((x) => x + 1)
     }
+    restore()
     start(true)
+    window.addEventListener('popstate', restore)
     function key(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         suggesting(false)
@@ -322,10 +386,13 @@ export default function Page() {
       }
     }
     document.addEventListener('keydown', key)
-    return () => document.removeEventListener('keydown', key)
+    return () => {
+      document.removeEventListener('keydown', key)
+      window.removeEventListener('popstate', restore)
+    }
   }, [])
   useEffect(() => {
-    if (!loaded) return
+    if (!loaded || !needsReport) return
     let active = true
     busy(true)
     scan(m, (x) => {
@@ -340,7 +407,7 @@ export default function Page() {
     return () => {
       active = false
     }
-  }, [m, refresh, loaded])
+  }, [m, refresh, loaded, needsReport])
   useEffect(() => {
     if (auto && isScan && !historic && !pending) {
       const id = window.setInterval(() => {
@@ -400,6 +467,17 @@ export default function Page() {
       )
     if (t === 'print') setTimeout(() => window.print(), 60)
   }
+  if (view === 'Launchpad')
+    return (
+      <Launchpad
+        nav={nav}
+        drafts={book.drafts}
+        start={(token) => {
+          setLaunchSeed(token)
+          nav('Launch studio')
+        }}
+      />
+    )
   const props = { r, b, archive, book, setBook, openMint, nav, notify }
   const missingReport = !archive && !pending && !b.rug?.v?.risksAvailable
   const flags = r.checks.filter((x) => x.tone === 'bad' || x.tone === 'warn')
@@ -414,7 +492,7 @@ export default function Page() {
     >
       {menu && <div className="scrim" onClick={() => toggle(false)} />}
       <aside className={'sidebar ' + (menu ? 'show' : '')}>
-        <button className="brand" onClick={() => nav('Overview')}>
+        <button className="brand" onClick={() => nav('Launchpad')}>
           <img alt="" src="./pact.svg" width="37" height="37" />
           <span>
             Pact<b>Launch</b>
@@ -587,7 +665,7 @@ export default function Page() {
         </header>
         <main className="wrap stack">
           <div className="crumb">
-            <button onClick={() => nav('Overview')}>PactLaunch</button>
+            <button onClick={() => nav('Launchpad')}>PactLaunch</button>
             <ChevronRight size={13} />
             {view}
             {isScan && (
@@ -772,15 +850,28 @@ export default function Page() {
                       'Holders',
                       'Creator',
                       'Markets',
-                      ...(m === PACT ? ['Ledger'] : []),
+                      ...(m === PACT ? ['Disclosures', 'Ledger'] : []),
                       'Sources',
                     ].map((t) => (
-                      <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>
+                      <button
+                        key={t}
+                        aria-pressed={t === tab}
+                        onClick={() => {
+                          if (t === 'Disclosures' || tab === 'Disclosures') go(t)
+                          else setTab(t)
+                        }}
+                      >
                         {t}
                       </button>
                     ))}
                   </div>
-                  {tab === 'Ledger' ? <Ledger /> : <Panels {...props} tab={tab} go={go} />}
+                  {m === PACT && tab === 'Disclosures' ? (
+                    <PactDisclosures mint={m} b={b} archive={archive} go={go} />
+                  ) : tab === 'Ledger' ? (
+                    <Ledger />
+                  ) : (
+                    <Panels {...props} tab={tab} go={go} />
+                  )}
                 </>
               )}
             </>
@@ -805,7 +896,7 @@ export default function Page() {
               ) : view === 'PactScore' ? (
                 <Score key={m} {...props} />
               ) : view === 'Launch studio' ? (
-                <Studio {...props} />
+                <Studio {...props} seed={launchSeed} />
               ) : view === 'PactLock' ? (
                 <Locks {...props} />
               ) : view === 'Commitments' ? (

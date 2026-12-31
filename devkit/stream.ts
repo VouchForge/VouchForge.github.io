@@ -111,10 +111,11 @@ const deploymentSlot = 495912729n;
 export const STREAM_SOL_CAP = 50_000_000;
 export const STREAM_BASE_FEE = 10_000_000;
 
-// Read the upgradeable loader's Program and ProgramData headers from one bank.
-// An upgrade changes the deployment slot. The opt-in protocol test also checks
-// the entire binary digest before executing it locally.
-export async function attestStreamflow() {
+// Fetch the complete executable before asking for a signature and again before broadcast.
+// Preview and status reads only need the deployment headers. The independent program
+// suite pins its own digest so a change to either pin requires explicit review.
+const pinnedExecutable = '754f9e87aeeee22af0d34a9e99e0b7e8286e5f47febad42b395865124a99fc83';
+export async function attestStreamflow(full = false) {
   const id = 1;
   const response = await fetch('https://api.devnet.solana.com', {
     method: 'POST',
@@ -130,7 +131,11 @@ export async function attestStreamflow() {
       method: 'getMultipleAccounts',
       params: [
         [programId.toBase58(), programData, oracle.toBase58()],
-        { commitment: 'confirmed', encoding: 'base64', dataSlice: { offset: 0, length: 45 } },
+        {
+          commitment: 'confirmed',
+          encoding: 'base64',
+          ...(full ? {} : { dataSlice: { offset: 0, length: 45 } }),
+        },
       ],
     }),
   });
@@ -157,17 +162,24 @@ export async function attestStreamflow() {
     data?.owner !== loader ||
     data.executable !== false ||
     data.space !== 1064957 ||
-    d.length !== 45 ||
+    d.length !== (full ? 1064957 : 45) ||
     d.readUInt32LE(0) !== 3 ||
     d.readBigUInt64LE(4) !== deploymentSlot ||
     d[12] !== 1 ||
-    !d.subarray(13).equals(upgradeAuthority.toBuffer()) ||
+    !d.subarray(13, 45).equals(upgradeAuthority.toBuffer()) ||
     fees?.owner !== oracleOwner ||
     fees.executable !== false ||
     fees.space !== 10000 ||
-    bytes(fees).length !== 45
+    bytes(fees).length !== (full ? 10000 : 45)
   )
-    throw Error('Streamflow devnet deployment or fee oracle differs from the reviewed version. Signing stopped.');
+    throw Error(
+      'Streamflow devnet deployment or fee oracle differs from the reviewed version. Signing stopped.',
+    );
+  if (full) {
+    const hash = await crypto.subtle.digest('SHA-256', Uint8Array.from(d.subarray(45)));
+    if (Buffer.from(hash).toString('hex') !== pinnedExecutable)
+      throw Error('Streamflow executable differs from the reviewed binary. Signing stopped.');
+  }
 }
 
 function checkedData(metadata: Account) {

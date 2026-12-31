@@ -5,7 +5,7 @@ async function request(m: string, key: Feed, hints?: Promise<Part>): Promise<Par
   try {
     if (document.documentElement.dataset.portable) throw Error('local')
     const r = await fetch('/api/scan?mint=' + m + '&feed=' + key, {
-      signal: AbortSignal.timeout(8900),
+      signal: AbortSignal.timeout(key === 'rug' ? 13100 : 8900),
       cache: 'no-store',
     })
     if (r.ok) {
