@@ -1,0 +1,15 @@
+{
+  "name": "pactlock-devnet-instructions",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "typecheck": "tsc --noEmit --strict --skipLibCheck --target ES2022 --module nodenext client/*.ts"
+  },
+  "dependencies": { "@solana/web3.js": "1.98.4" },
+  "devDependencies": { "typescript": "5.9.3", "@types/node": "22.19.19" },
+  "overrides": {
+    "@solana/web3.js@1.98.4": { "jayson": "5.1.2" }
+  }
+}

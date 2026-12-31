@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="silver" x1="20" y1="25" x2="83" y2="100" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f8ffff"/>
+      <stop offset=".48" stop-color="#b5c5ce"/>
+      <stop offset="1" stop-color="#536c78"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="49" y1="30" x2="112" y2="104" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#a8fff8"/>
+      <stop offset=".48" stop-color="#15e0d1"/>
+      <stop offset="1" stop-color="#087b85"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="60" fill="#050b0e" stroke="#19d6cc" stroke-opacity=".75" stroke-width="1.5"/>
+  <path d="M10 28h39l19 24-7 9-16-21H30l32 41h8l6-8h-9l8-10h20L71 91H57L10 28Z" fill="url(#silver)" stroke="#e8ffff" stroke-width=".8" stroke-linejoin="round"/>
+  <path d="m58 62 22-34h37l-9 10H84L65 69l-7-7Z" fill="url(#teal)" stroke="#9afff7" stroke-width=".8" stroke-linejoin="round"/>
+  <path d="M11 40v13l40 50h15l49-55V39l-53 56h-6L11 40Z" fill="url(#teal)" stroke="#8cfff3" stroke-width=".8" stroke-linejoin="round"/>
+  <path d="M52 106h11l3 3 47-49v8l-49 51-12-13Z" fill="url(#silver)" stroke="#a9fff5" stroke-width=".8" stroke-linejoin="round"/>
+</svg>

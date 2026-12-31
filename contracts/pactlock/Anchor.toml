@@ -1,0 +1,13 @@
+[toolchain]
+anchor_version = "0.32.1"
+solana_version = "2.3.0"
+
+[programs.devnet]
+pact_lock = "6QmkJtm23fQf14aFj6vVi6Pk8KC91wx58xa9mQ9kAa48"
+
+[provider]
+cluster = "Devnet"
+wallet = "~/.config/solana/pact-lock-devnet.json"
+
+[scripts]
+test = "node --experimental-strip-types --test tests/*.test.mjs"
