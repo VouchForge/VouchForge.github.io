@@ -1,6 +1,6 @@
 // Isolate the Solana SDK's dependency tree so a plain root npm ci stays portable.
 import { createHash } from 'node:crypto'
-import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
@@ -20,6 +20,6 @@ if (!existsSync(marker) || readFileSync(marker, 'utf8') !== version) {
   writeFileSync(marker, version)
 }
 npm('run', 'build')
-for (const file of ['devnet.mjs', 'THIRD_PARTY_NOTICES.txt']) {
-  copyFileSync(join(kit, file), new URL('../public/' + file, import.meta.url))
-}
+// An older build copied a standalone executable here. It is now part of the SRI-bound entry.
+rmSync(new URL('../public/devnet.mjs', import.meta.url), { force: true })
+copyFileSync(join(kit, 'THIRD_PARTY_NOTICES.txt'), new URL('../public/THIRD_PARTY_NOTICES.txt', import.meta.url))

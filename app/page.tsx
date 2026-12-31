@@ -45,6 +45,7 @@ import { Price } from './price'
 import { useBook } from './storage'
 import { Watch, Score, useMonitor } from './watch'
 import { Studio, Profile, Promises, Locks } from './studio'
+import { Receipts } from './receipts'
 
 const menus = [
   {
@@ -840,6 +841,7 @@ export default function Page() {
               )}
             </>
           )}
+          {isDev && ready && <Receipts book={book} />}
           <footer className="spread">
             <span>Solana research · Read-only mainnet</span>
             <button onClick={() => nav('Guide')}>

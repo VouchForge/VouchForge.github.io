@@ -25,7 +25,7 @@ Open the local URL printed by Vite. For editing, use `npm run dev`. The first bu
 | PactWatch | Up to 12 wallet/mint pairs, change thresholds, 100 most recent in-app alerts | Samples about once per minute while visible. Changes between polls can be missed. No background notifications. |
 | Launch studio | Save drafts, declare allocations, wallet cap, fees, debt, use of proceeds, bond terms, controls and metadata | A devnet test mint issues the full supply to its signer. The sale, distributions and bond are declarations. |
 | Commitments | Append dated self-reports, disputes and linked evidence, export exact record, sign a digest for a devnet mint | A memo proves the signer made a statement. It does not authenticate a project's team or prove delivery. |
-| PactLock | Calculate exact token installments and simulate Streamflow V2 on devnet | A schedule alone has no funds. Recipients claim with a compatible Streamflow client. |
+| PactLock | Calculate installments, fund a Streamflow V2 devnet stream, look it up by ID and claim from a second wallet | A preview has no funds. Funding is irreversible. Recipients can withdraw vested tokens and the protocol may settle at completion. |
 
 ### Review the PACT test case
 
@@ -47,7 +47,7 @@ Use the latest saved revision when editing from multiple tabs. If a conflict occ
 
 ## Devnet engineering
 
-Use a separate test-only Phantom wallet on Solana devnet. Preview the simulation, check the signer, recipients, mint and expected debit, then explicitly approve inside the wallet only when you intend to submit. Check the devnet explorer for a receipt if confirmation is uncertain. Keep an exported record in the exact JSON property order used for its SHA-256 digest. See [the transaction module](devkit/README.md) and [the independent PactLock engineering preview](contracts/pactlock/README.md).
+Use a separate test-only Phantom wallet on Solana devnet. Preview the simulation, check the signer, recipients, mint and expected debit, then explicitly approve inside the wallet only when you intend to submit. Recheck saved devnet receipts before retrying. Use the public signature lookup after a browser reset. A signature without the saved approval can only verify transaction status. Keep an exported record in the exact JSON property order used for its SHA-256 digest. See [the transaction module](devkit/README.md) and [the independent PactLock engineering preview](contracts/pactlock/README.md).
 
 The Anchor program is undeployed and unaudited. Its source implements escrow rules for fungible token time locks, vesting and milestone bonds. It is separate from Streamflow and has distinct accrual semantics. It has no effect on existing PACT. This release has no mainnet signing, token sale, fundraising, automatic buyer compensation or public creator identity registry.
 
@@ -56,7 +56,9 @@ The Anchor program is undeployed and unaudited. Its source implements escrow rul
 ```sh
 npm test
 npm run build
-node --test devkit/test.mjs
+node --test devkit/test.mjs devkit/*.test.mjs
+node --test scripts/verify-release.test.mjs
+node scripts/audit-locks.mjs
 cd contracts/pactlock
 npm ci --ignore-scripts
 npm run typecheck
@@ -64,7 +66,7 @@ npm test
 cargo test --locked -p pact-lock --lib
 ```
 
-The optional program integration test is described in the devnet module. Validate the planned release using [the review checklist](RELEASE.md). GitHub Actions runs read-only validation on branch pushes and pull requests. Only a push to the original repository's main branch can publish the checked dist directory, after both validation jobs succeed. Pushing this review branch does not update Pages.
+See [public devnet results](docs/DEVNET_EVIDENCE.md) and [release controls and pause procedure](docs/RELEASE_CONTROLS.md). Run `npm --prefix devkit run test:protocol` separately for signed local tests against the pinned devnet executable. Validate the planned release using [the review checklist](RELEASE.md). GitHub Actions runs read-only validation on branch pushes and pull requests. Only a push to the original repository's main branch can publish the checked dist directory, after both validation jobs succeed. Pushing this review branch does not update Pages.
 
 ## Sources
 

@@ -1948,3 +1948,55 @@ footer button {
     padding: 2px 0;
   }
 }
+
+.receiptPanel,
+.devnet,
+.recoveryAddress,
+.studioGrid > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.receiptForm,
+.approveLine {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 4px;
+}
+.receiptForm input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 11px 12px;
+  font-size: 13px;
+}
+.receiptPanel .actions {
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.approveLine {
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.approveLine input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+.recoveryAddress .mono,
+.devnet .fact .mono {
+  font-size: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .receiptForm {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .receiptPanel .piecehead {
+    flex-wrap: wrap;
+  }
+}
