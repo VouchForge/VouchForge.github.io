@@ -1,6 +1,6 @@
-# PactLaunch
+# VouchForge
 
-PactLaunch opens on a Solana token launchpad. Start a draft, set the supply and allocations, and plan vesting. Wallet actions are limited to devnet. The project token is $PACT on mainnet, mint `C1UFdNPCQwecqTwkDacrSWXzrwBipf6qEJL4Hxznpump`. The original prototype remains in the history at `f4cdd97`.
+VouchForge opens on a Solana token launchpad. Start a draft, set the supply and allocations, and plan vesting. Wallet actions are limited to devnet. The project token is $PACT on mainnet, mint `C1UFdNPCQwecqTwkDacrSWXzrwBipf6qEJL4Hxznpump`. The original prototype remains in the history at `f4cdd97`.
 
 ## Start here
 
