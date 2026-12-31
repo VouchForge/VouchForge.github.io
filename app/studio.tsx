@@ -319,7 +319,7 @@ function Devnet({
             </p>
             <button
               className="textButton"
-              onClick={() => download('PactLaunch_record.json', { record, sha256: review.hash })}
+              onClick={() => download('VouchForge_record.json', { record, sha256: review.hash })}
             >
               <Download size={15} />
               Save exact record
@@ -429,7 +429,7 @@ export function Studio(props: Props & { seed?: Pick<Draft, 'name' | 'symbol'> })
   const current = book.drafts.find((x) => x.id === d.id),
     dirty = JSON.stringify(d) !== JSON.stringify(current)
   const record = {
-    schema: 'PactLaunch/disclosure-v1',
+    schema: 'VouchForge/disclosure-v1',
     network: 'devnet',
     status: 'Declared terms only',
     disclosure: d,
@@ -526,7 +526,7 @@ export function Studio(props: Props & { seed?: Pick<Draft, 'name' | 'symbol'> })
               <div className="formGrid">
                 <div className="field wide">
                   <p>Identify who controls each wallet. Leave unconfirmed details blank.</p>
-                  <Link href={pactDisclosuresUrl}>See $PACT’s public disclosures</Link>
+                  <Link href={pactDisclosuresUrl}>See $VFORG’s public disclosures</Link>
                 </div>
                 {fields('wallet', 'Creator wallet', 'Public address', 'text', true)}
                 {fields('treasuryWallet', 'Treasury wallet', 'Public address', 'text', true)}
@@ -594,7 +594,7 @@ export function Studio(props: Props & { seed?: Pick<Draft, 'name' | 'symbol'> })
                   className="btn"
                   disabled={!!issue}
                   onClick={async () =>
-                    download('PactLaunch_' + d.symbol + '.json', { record, sha256: await digest(record) })
+                    download('VouchForge_' + d.symbol + '.json', { record, sha256: await digest(record) })
                   }
                 >
                   <FileDown size={15} />
@@ -643,7 +643,7 @@ export function Studio(props: Props & { seed?: Pick<Draft, 'name' | 'symbol'> })
                   decimals: +d.decimals,
                   classic: d.classic,
                   uri: d.uri,
-                  commitment: 'PactLaunch v1 ' + hash,
+                  commitment: 'VouchForge v1 ' + hash,
                 })
               }
             />
@@ -742,7 +742,7 @@ function Claim(props: Props) {
             <h3>Find a devnet stream</h3>
           </div>
           <p className="fine">
-            Use the stream address from a PactLaunch funding receipt. You can check custody and unlocks
+            Use the stream address from a VouchForge funding receipt. You can check custody and unlocks
             without a wallet.
           </p>
           <form
@@ -785,7 +785,7 @@ function Claim(props: Props) {
               )}
               <button
                 className="textButton bottom"
-                onClick={() => download('PactLaunch_stream.json', { network: 'devnet', ...info })}
+                onClick={() => download('VouchForge_stream.json', { network: 'devnet', ...info })}
               >
                 <Download size={14} />
                 Save stream details
@@ -844,7 +844,7 @@ function Claim(props: Props) {
           ) : (
             <p className="fine">
               Enter a stream ID to see the recipient, principal and finalized balance. Only fixed-rate
-              PactLaunch devnet streams are supported.
+              VouchForge devnet streams are supported.
             </p>
           )}
         </article>
@@ -1029,7 +1029,7 @@ export function Locks(props: Props) {
             <h3>What’s locked?</h3>
             <p className="fine">
               A schedule is a calculation. Confirm the stream on the devnet explorer before treating it as
-              funded. This tool cannot lock existing mainnet PACT.
+              funded. This tool cannot lock existing mainnet VFORG.
             </p>
             <p className="fine">
               Separate PactLock contract code for time locks and performance bonds is under development. It
@@ -1161,7 +1161,7 @@ export function Promises(props: Props) {
                 kit.buildMemo({
                   owner,
                   mint: selected.mint,
-                  commitment: 'PactLaunch declaration v1 ' + hash,
+                  commitment: 'VouchForge declaration v1 ' + hash,
                 })
               }
             />
@@ -1220,7 +1220,7 @@ export function Promises(props: Props) {
                   <button
                     className="icon"
                     title="Export record"
-                    onClick={() => download('PactLaunch_record.json', x)}
+                    onClick={() => download('VouchForge_record.json', x)}
                   >
                     <Download size={15} />
                   </button>
@@ -1278,7 +1278,7 @@ export function Profile({ book, setBook, notify }: Props) {
           your saved mints, profile, watches, alerts, commitments, legacy activity and drafts. Export the
           separate devnet receipt journal from Launch studio or PactLock. Keep this file private.
         </p>
-        <button className="btn" onClick={() => download('PactLaunch_workspace.json', book)}>
+        <button className="btn" onClick={() => download('VouchForge_workspace.json', book)}>
           <FileDown size={15} />
           Export workspace
         </button>

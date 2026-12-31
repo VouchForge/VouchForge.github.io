@@ -40,7 +40,7 @@ export function WalletCheck() {
           <button
             type="button"
             className="btn"
-            onClick={() => download('PactLaunch_browser_checks.json', result)}
+            onClick={() => download('VouchForge_browser_checks.json', result)}
           >
             Save results
           </button>

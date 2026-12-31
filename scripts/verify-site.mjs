@@ -20,7 +20,7 @@ const fixed = [
   'index.html',
   'THIRD_PARTY_NOTICES.txt',
   'favicon.svg',
-  'pact.svg',
+  'vouchforge.svg',
   'type/OFL.txt',
   'type/head/OFL.txt',
   'type/mono/OFL.txt',
@@ -56,7 +56,7 @@ const scriptHash = sri(script),
 assert(read(script).includes('https://api.devnet.solana.com'), 'Devnet module missing from entry')
 assert(!read(script).includes('./devnet.mjs'), 'Mutable wallet import in entry')
 assert(read(script).includes(policyFile), 'Signing policy missing from entry')
-const policy = 'PactLaunch devnet ' + mode + ' ' + scriptHash + '\n'
+const policy = 'VouchForge devnet ' + mode + ' ' + scriptHash + '\n'
 const csp = [
   "default-src 'none'",
   "base-uri 'none'",

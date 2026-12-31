@@ -1,5 +1,5 @@
 {
-  "name": "pactlaunch-devnet",
+  "name": "vouchforge-devnet",
   "version": "1.0.0",
   "description": "Devnet-only token launch, vesting and public commitments",
   "scripts": {

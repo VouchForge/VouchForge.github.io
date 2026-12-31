@@ -35,7 +35,7 @@ const owner = new PublicKey('AN98TMzUAaBZMPfT4cb4B8n4gpD8xpKkRHTERJRS8KPK');
 const launch = {
   owner: owner.toBase58(),
   name: 'Pact Test',
-  symbol: 'PACT',
+  symbol: 'VFORG',
   commitment: 'Devnet test disclosure',
   decimals: 6,
   supply: '1000000000.000001',

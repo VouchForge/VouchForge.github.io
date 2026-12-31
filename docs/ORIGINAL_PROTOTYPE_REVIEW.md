@@ -1,10 +1,10 @@
-# PactLaunch development assessment
+# VouchForge development assessment
 
 ## Scope and status
 
 This is a static prototype review, not a smart-contract audit, penetration test, legal opinion, or production-readiness certification. No deployment, live wallet connection, blockchain request, transaction, or interaction with funds was performed.
 
-The current worktree demonstrates the PactLaunch Phase 1 interface. All project examples and creator disclosures are fictional or locally entered; none are independently verified.
+The current worktree demonstrates the VouchForge Phase 1 interface. All project examples and creator disclosures are fictional or locally entered; none are independently verified.
 
 ## Current architecture
 
@@ -23,7 +23,7 @@ The current worktree demonstrates the PactLaunch Phase 1 interface. All project 
 - Client-side checks that allocation categories total 100% and the per-address initial cap does not exceed the sale allocation.
 - Session-only profile preview and project drafts.
 - Responsive dashboard, builder, and project detail layout.
-- External PactLaunch X profile link in the dashboard hero.
+- External VouchForge X profile link in the dashboard hero.
 - Clear prototype and verification disclaimers; user-provided text is escaped before HTML rendering.
 
 These features demonstrate a disclosure format only. In particular, a listed term is not a verified fact, an enforceable contract condition, or a guarantee of buyer protection.
@@ -76,7 +76,7 @@ No backend or contract vulnerability assessment is possible because those compon
 | `styles.css` | Responsive dark-and-gold prototype styling | Re-test every new workflow at mobile and desktop breakpoints. |
 | `README.md` | Prototype scope, limits, local run instructions, and suggested sequence | Update as implementation status changes; do not imply real wallet or chain support. |
 | `.github/workflows/deploy.yml` | GitHub Pages deployment on `main` or manual dispatch | Review branch/environment protections and publication contents before production use; it was not changed or run. |
-| `pactlaunch-mark.svg` | Shared silver-and-gold PactLaunch mark | Replace with the supplied source artwork if an exact asset file is added to the repository. |
-| `favicon.svg` | Browser-tab version of the PactLaunch mark | Keep aligned with the shared brand asset. |
+| `vouchforge-mark.svg` | Shared silver-and-gold VouchForge mark | Replace with the supplied source artwork if an exact asset file is added to the repository. |
+| `favicon.svg` | Browser-tab version of the VouchForge mark | Keep aligned with the shared brand asset. |
 
 There are currently no frontend, backend, database, authentication, or contract files to extend. Those components should be added only as their scope is agreed and implemented.

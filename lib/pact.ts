@@ -1,10 +1,10 @@
 import { owners, trades } from './baseline'
-import { PACT, type Bundle } from './feeds'
+import { VFORG, type Bundle } from './feeds'
 import history from './pact-history.json'
 
 export const pactRecord = {
   network: 'mainnet-beta',
-  mint: PACT,
+  mint: VFORG,
   creator: owners.C,
   providerRetrieved: '2026-12-31T03:27:18Z',
   balances: {
@@ -42,10 +42,10 @@ export const pactRecord = {
     ownerStatement: null,
   },
   sources: {
-    token: 'https://solscan.io/token/' + PACT,
-    provider: 'https://api.rugcheck.xyz/v1/tokens/' + PACT + '/report',
+    token: 'https://solscan.io/token/' + VFORG,
+    provider: 'https://api.rugcheck.xyz/v1/tokens/' + VFORG + '/report',
     balances: 'https://solscan.io/account/' + owners.C,
-    jupiter: 'https://api.jup.ag/tokens/v2/search?query=' + PACT,
+    jupiter: 'https://api.jup.ag/tokens/v2/search?query=' + VFORG,
   },
 } as const
 
@@ -53,7 +53,7 @@ export const pactRecord = {
 // boolean or cached report is never displayed as clearance.
 export function currentFinding(mint: string, b: Bundle, archive: boolean) {
   const r = b.rug
-  if (mint !== PACT || archive || !r?.v || r.fallbackAt || r.error || !r.v.risksAvailable) return null
+  if (mint !== VFORG || archive || !r?.v || r.fallbackAt || r.error || !r.v.risksAvailable) return null
   const creator = r.v.creator
   return {
     retrievedAt: r.at,

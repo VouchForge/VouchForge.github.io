@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, ChartNoAxesCombined, ExternalLink } from 'lucide-react'
 import { type Report, money, number } from '../lib/report'
-import { PACT } from '../lib/feeds'
+import { VFORG } from '../lib/feeds'
 import { trades } from '../lib/baseline'
 import { frames, candles, type Point } from '../lib/chart'
 const launchPoints = trades.map((t, i) => ({ x: i + 1, y: t.usd / Math.abs(t.qty), vol: t.usd }))
@@ -17,7 +17,7 @@ export function Price({
   tick: number
   archive: boolean
 }) {
-  const pact = r.mint === PACT,
+  const pact = r.mint === VFORG,
     pair = r.pairs[0]?.pair
   const [frame, setFrame] = useState(pact ? 'Launch' : '1D'),
     [series, setSeries] = useState<Point[]>([]),
@@ -194,7 +194,7 @@ export function Price({
           </div>
           <div className="plotfoot spread">
             <span>
-              {launch ? 'Dec 30, 2026 · USD per PACT by swap' : 'GeckoTerminal · USD close per interval'}
+              {launch ? 'Dec 30, 2026 · USD per VFORG by swap' : 'GeckoTerminal · USD close per interval'}
             </span>
             <button onClick={() => go(launch ? 'Ledger' : 'Markets')}>
               {launch ? 'View ledger' : 'View pools'}

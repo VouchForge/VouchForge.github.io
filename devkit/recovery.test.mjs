@@ -218,7 +218,7 @@ function fixture(t) {
       symbol: 'DEMO',
       decimals: 6,
       supply: '100.000001',
-      commitment: 'PactLaunch v1 ' + approval.digest,
+      commitment: 'VouchForge v1 ' + approval.digest,
     });
   return { opts, saved, approval, preview, submit: async () => app.submitDevnet(await preview(), approval) };
 }

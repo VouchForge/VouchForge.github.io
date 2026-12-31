@@ -1,8 +1,8 @@
-# PactLaunch release security review
+# VouchForge release security review
 
 **Decision on December 30, 2026 (US Eastern) — Keep real-money signing disabled.** The launchpad can proceed to controlled devnet testing. Keep public wallet actions paused until the owners accept the reviewed build and complete the Phantom exercise. Mainnet token reports and the treasury inspection tool remain read-only.
 
-This is an internal defensive review by a second AI reviewer. It covers the [PR #3 baseline](https://github.com/mugsy101/PactLaunch/commit/bb77ddfd5b78681c45ccd132df61d6a4a387f9c6) and the changes accompanying this document. No external audit, production infrastructure inspection or real-money authorization has occurred. Recheck the final commit, dependencies, build manifest and deployed policy before making any release decision.
+This is an internal defensive review by a second AI reviewer. It covers the [PR #3 baseline](https://github.com/mugsy101/VouchForge/commit/bb77ddfd5b78681c45ccd132df61d6a4a387f9c6) and the changes accompanying this document. No external audit, production infrastructure inspection or real-money authorization has occurred. Recheck the final commit, dependencies, build manifest and deployed policy before making any release decision.
 
 ## Launchpad controls and remaining limits
 
@@ -13,7 +13,7 @@ This is an internal defensive review by a second AI reviewer. It covers the [PR 
 | Recovery | A public receipt precedes broadcast. Uncertain outcomes block replacement. The new receipt export is separate from private workspace drafts. | Browser locks and local storage cover one intact profile. Signature lookup alone cannot recover the reviewed intent. Missing memo or claim history can remain unresolved. |
 | Streamflow | The client now compares the full devnet executable digest before requesting a signature and again before broadcast. It checks the deployment, beneficiary, schedule, restrictions, rent, escrow, prepaid fees, treasury and exact recipient credit. | This third-party program is upgradeable. The client relies on a single RPC. Simulation cannot guarantee settlement. The devnet pin provides no evidence about a mainnet deployment. |
 | Publishing | Pages CI defaults to paused when the signing variable is absent. A manual pause build is available. Deployment checks upstream main and the latest applicable run. The build verifies CSP, asset integrity and checksums. | The pause takes effect after publication. Repository settings, deployment reviewers and the live artifact need owner verification. Local builds can enable devnet for testing. |
-| PACT disclosures | [Dated evidence](PACT_EVIDENCE.md) and current provider fields are separate. The [review request](RUGCHECK_REVIEW.md) is a draft. The [2-of-3 treasury tool](PACT_TREASURY.md) checks public data only. | No owner-approved multisig, team allocation or funded PACT vesting schedule was supplied. A single-signer launch workflow cannot operate a multisig vault. |
+| VFORG disclosures | [Dated evidence](VFORG_EVIDENCE.md) and current provider fields are separate. The [review request](RUGCHECK_REVIEW.md) is a draft. The [2-of-3 treasury tool](VFORG_TREASURY.md) checks public data only. | No owner-approved multisig, team allocation or funded VFORG vesting schedule was supplied. A single-signer launch workflow cannot operate a multisig vault. |
 
 ## Test evidence
 

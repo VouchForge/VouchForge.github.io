@@ -1,16 +1,16 @@
-# $PACT public evidence
+# $VFORG public evidence
 
 [Mainnet mint](https://solscan.io/token/C1UFdNPCQwecqTwkDacrSWXzrwBipf6qEJL4Hxznpump) · `C1UFdNPCQwecqTwkDacrSWXzrwBipf6qEJL4Hxznpump`
 
-**The wallet history finding remains open.** [RugCheck](https://api.rugcheck.xyz/v1/tokens/C1UFdNPCQwecqTwkDacrSWXzrwBipf6qEJL4Hxznpump/report) reported **“Creator history of rugged tokens”** at its **danger** level and separately returned `rugged: false` for this mint. The response did not identify which launches triggered the warning. It gives no basis for concluding that $PACT is safe, that funds were misused or that a particular person controlled a wallet.
+**The wallet history finding remains open.** [RugCheck](https://api.rugcheck.xyz/v1/tokens/C1UFdNPCQwecqTwkDacrSWXzrwBipf6qEJL4Hxznpump/report) reported **“Creator history of rugged tokens”** at its **danger** level and separately returned `rugged: false` for this mint. The response did not identify which launches triggered the warning. It gives no basis for concluding that $VFORG is safe, that funds were misused or that a particular person controlled a wallet.
 
 The first [Jupiter](https://api.jup.ag/tokens/v2/search?query=C1UFdNPCQwecqTwkDacrSWXzrwBipf6qEJL4Hxznpump) and RugCheck reads were taken on December 31, 2026 at 03:27:18 UTC. This was December 30 in US Eastern time. Figures below are a historical snapshot. Public endpoints and balances can change.
 
 ## Supply and wallet balances
 
-Solana returned the mint and eight distinct candidate token accounts in a single finalized read at slot **488043639**, obtained at 03:27:48 UTC. The five positive balances sum to the full supply of **1,000,000,000 PACT**. Three accounts held zero. For each row, the address links to the owner and the balance links to the token account.
+Solana returned the mint and eight distinct candidate token accounts in a single finalized read at slot **488043639**, obtained at 03:27:48 UTC. The five positive balances sum to the full supply of **1,000,000,000 VFORG**. Three accounts held zero. For each row, the address links to the owner and the balance links to the token account.
 
-| Public role | Owner address | PACT |
+| Public role | Owner address | VFORG |
 | --- | --- | ---: |
 | Pump.fun curve | [`JAoYJT8oyEvLbDZhLMHxM5NAS5x1m6xPftL2338jmQ74`](https://solscan.io/account/JAoYJT8oyEvLbDZhLMHxM5NAS5x1m6xPftL2338jmQ74) | [976,485,306.023547](https://solscan.io/account/C7qvzfKcvEULPgqGaNTW28HoaqnzqisNDkRGx6NmA87P) |
 | Creator | [`AN98TMzUAaBZMPfT4cb4B8n4gpD8xpKkRHTERJRS8KPK`](https://solscan.io/account/AN98TMzUAaBZMPfT4cb4B8n4gpD8xpKkRHTERJRS8KPK) | [13,718,672.979906](https://solscan.io/account/Brayfid4xiRfviwkP4ZPcZkG83e5rmV1HCSMSPj7RZtP) |
@@ -21,13 +21,13 @@ Solana returned the mint and eight distinct candidate token accounts in a single
 
 The mint used Token-2022 with six decimals. Mint, freeze, metadata pointer and metadata update authorities were all absent. Only metadata and its pointer appeared in the extension list. Exchange fees, launch costs and network fees are separate from any mint-level transfer fee.
 
-The Pump.fun curve held 976,485,306.023547 PACT. Outside the curve there were 23,514,693.976453 PACT. The creator address held 1.3718673% of total supply. Shared control, a team allocation, a multisig treasury and a funded vesting schedule have **not been verified**. The table shows public balances only.
+The Pump.fun curve held 976,485,306.023547 VFORG. Outside the curve there were 23,514,693.976453 VFORG. The creator address held 1.3718673% of total supply. Shared control, a team allocation, a multisig treasury and a funded vesting schedule have **not been verified**. The table shows public balances only.
 
 ## Creator account activity
 
-The [creator address](https://solscan.io/account/AN98TMzUAaBZMPfT4cb4B8n4gpD8xpKkRHTERJRS8KPK) signed the mint initialization. The nine finalized transactions returned for its [PACT token account](https://solscan.io/account/Brayfid4xiRfviwkP4ZPcZkG83e5rmV1HCSMSPj7RZtP) reconcile to the snapshot balance. The initial transaction debited a net 5.569621 USDC and 0.003027450 SOL from the creator address. The network fee was 15,000 lamports, included in the SOL change. The transaction included account funding, a swap and a purchase.
+The [creator address](https://solscan.io/account/AN98TMzUAaBZMPfT4cb4B8n4gpD8xpKkRHTERJRS8KPK) signed the mint initialization. The nine finalized transactions returned for its [VFORG token account](https://solscan.io/account/Brayfid4xiRfviwkP4ZPcZkG83e5rmV1HCSMSPj7RZtP) reconcile to the snapshot balance. The initial transaction debited a net 5.569621 USDC and 0.003027450 SOL from the creator address. The network fee was 15,000 lamports, included in the SOL change. The transaction included account funding, a swap and a purchase.
 
-| Time in UTC | Transaction by slot | Action | PACT change |
+| Time in UTC | Transaction by slot | Action | VFORG change |
 | --- | ---: | --- | ---: |
 | 2026-12-30 21:09:47 | [487938857](https://solscan.io/tx/3hYwAXj3NQ4zdUL667CncHg8FpYrUwJ4rD9e2hU3Y7DDxTffiHpKFQKsVQdgHysfvTiW53ezPc1xLTWfwasAgM1G) | Create and buy | 3,320,631.052082 |
 | 2026-12-30 21:10:29 | [487939048](https://solscan.io/tx/232YpbQkuVJtYKwrNYqjgHoE3rbUa13t2DUQx97dX2yy1sfvPf68xHnzor9VoKUSWfZeo2Qe7hkvSgp8Zp5c8QFU) | Buy | 1,234,028.775926 |
@@ -39,11 +39,11 @@ The [creator address](https://solscan.io/account/AN98TMzUAaBZMPfT4cb4B8n4gpD8xpK
 | 2026-12-30 23:26:39 | [487976754](https://solscan.io/tx/U1jJTthoVz1TCGRiMC7yr4WKu3ufgDJv1eNWcZqVAobW6e7zKiiFH84CFGBY4D8DvsZGB4Xzbfj6Ytv1VtBjA8R) | Buy | 2,612,772.391289 |
 | 2026-12-31 00:46:17 | [487998845](https://solscan.io/tx/2Zu8DPp79XUjQ6JJ7nwyq1Dx7LF3X2H4f1A9rMYFHtUmKsoPmmY7wDjFTakuKtSvD8km2ucmxZazebZC29GGPs8q) | Transfer | −2,500,000 |
 
-The [2,500,000 PACT transfer](https://solscan.io/tx/2Zu8DPp79XUjQ6JJ7nwyq1Dx7LF3X2H4f1A9rMYFHtUmKsoPmmY7wDjFTakuKtSvD8km2ucmxZazebZC29GGPs8q) reduced the creator balance from 16,218,672.979906 to 13,718,672.979906. The destination owner appears as the transfer recipient above. The transaction shows a checked token transfer. Its business purpose and any affiliation are unknown.
+The [2,500,000 VFORG transfer](https://solscan.io/tx/2Zu8DPp79XUjQ6JJ7nwyq1Dx7LF3X2H4f1A9rMYFHtUmKsoPmmY7wDjFTakuKtSvD8km2ucmxZazebZC29GGPs8q) reduced the creator balance from 16,218,672.979906 to 13,718,672.979906. The destination owner appears as the transfer recipient above. The transaction shows a checked token transfer. Its business purpose and any affiliation are unknown.
 
 ## Earlier mints
 
-At 03:27:18 UTC, RugCheck returned **31 distinct earlier mints**. Jupiter reported a developer mint count of **39**. These sources can have different coverage. The count alone cannot identify any additional mints or establish how many came before PACT. A separate Jupiter lookup at 03:29:52 UTC returned the same creator address for all 31 listed mints. The [mint list](../lib/pact-history.json) pairs RugCheck creation times with the name and symbol from each matching on-chain mint at finalized slot 488043639. Names and tickers can repeat. The mint address identifies each row.
+At 03:27:18 UTC, RugCheck returned **31 distinct earlier mints**. Jupiter reported a developer mint count of **39**. These sources can have different coverage. The count alone cannot identify any additional mints or establish how many came before VFORG. A separate Jupiter lookup at 03:29:52 UTC returned the same creator address for all 31 listed mints. The [mint list](../lib/pact-history.json) pairs RugCheck creation times with the name and symbol from each matching on-chain mint at finalized slot 488043639. Names and tickers can repeat. The mint address identifies each row.
 
 All 31 have a linked finalized transaction in which the creator address signed and the exact mint was initialized. Each amount below is the creator's net debit in that transaction alone. The SOL column includes the effects of fees, account funding, swaps and any purchases. A zero indicates no net change in that asset. The columns cover SOL and USDC only. No conversion to US dollars was made. [Slot 487230583](https://solscan.io/tx/3ampRufo3rPN3KvfoWqYAbBxGdNLg9NrnLScFaHDNukpjn2Q32HhTzhzSfD6gP12PZiEsqewe8nDQ6GZr2jQojoF) also shows a net debit of 0.00019972 units of [another token](https://solscan.io/token/3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh).
 
@@ -85,7 +85,7 @@ All 31 have a linked finalized transaction in which the creator address signed a
 
 ## What the project still needs to substantiate
 
-- **Treasury.** Review the [treasury proposal](PACT_TREASURY.md). Publish the approved multisig account and vault, threshold, signers' public roles, spending limits, funding receipts, fee destinations and recovery process. Establish authority through public records and signed disclosures.
+- **Treasury.** Review the [treasury proposal](VFORG_TREASURY.md). Publish the approved multisig account and vault, threshold, signers' public roles, spending limits, funding receipts, fee destinations and recovery process. Establish authority through public records and signed disclosures.
 - **Prior launches.** For each mint, document purpose, wallet roles, related funds, subsequent sales or transfers, liquidity changes, final disposition and unresolved disputes. Reconcile any additional addresses with evidence.
 - **Provider review.** Read the [draft review request](RUGCHECK_REVIEW.md) for questions on the mints and criteria behind the warning. Supply only verifiable corrections, preserve the original finding and publish the dated response. This record does not claim a correction was submitted or accepted.
 - **Team holdings and vesting.** Publish an approved address register and explain the 2,500,000 transfer. Link every claimed lock to its mainnet program, funding transaction, stream or escrow, beneficiary, schedule, release terms and current balance. [Devnet tests](DEVNET_EVIDENCE.md) involved separate test mints.

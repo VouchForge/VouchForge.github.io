@@ -12,7 +12,7 @@ export default defineConfig({
   },
   plugins: [
     {
-      name: 'pactlaunch-release',
+      name: 'vouchforge-release',
       apply: 'build',
       enforce: 'post',
       writeBundle() {
@@ -27,7 +27,7 @@ export default defineConfig({
           res.setHeader('Content-Type', 'text/plain')
           res.setHeader('Cache-Control', 'no-store')
           const mode = process.env.PACT_DEVNET_SIGNING ?? 'enabled'
-          res.end(mode === 'enabled' ? 'PactLaunch devnet enabled local-preview\n' : 'paused\n')
+          res.end(mode === 'enabled' ? 'VouchForge devnet enabled local-preview\n' : 'paused\n')
         })
       },
     },

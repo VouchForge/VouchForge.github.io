@@ -2001,7 +2001,7 @@ footer button {
   }
 }
 
-/* PACT public record and wallet readiness */
+/* VFORG public record and wallet readiness */
 .caseFile {
   display: grid;
   gap: var(--g);

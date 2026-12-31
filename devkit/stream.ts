@@ -77,7 +77,7 @@ export function streamV2(
   const termsBytes = [terms.start, terms.raw, terms.period, terms.per, terms.cliff, 0];
   termsBytes.forEach((v, i) => data.writeBigUInt64LE(BigInt(v), 8 + i * 8));
   // Zero initializes ALL cancellation, auto-withdrawal, transfer, top-up, pause and update flags.
-  data.write('PactLaunch devnet vesting', 62, 'utf8');
+  data.write('VouchForge devnet vesting', 62, 'utf8');
   data.writeBigUInt64LE(BigInt(terms.period), 126);
   data.writeUInt32LE(seed.readUInt32BE(0), 136); // PDA seed is big-endian, instruction field is little-endian.
   const instruction = new TransactionInstruction({ keys, programId, data });

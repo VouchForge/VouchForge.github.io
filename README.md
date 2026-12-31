@@ -1,6 +1,6 @@
 # VouchForge
 
-VouchForge opens on a Solana token launchpad. Start a draft, set the supply and allocations, and plan vesting. Wallet actions are limited to devnet. The project token is $PACT on mainnet, mint `C1UFdNPCQwecqTwkDacrSWXzrwBipf6qEJL4Hxznpump`. The original prototype remains in the history at `f4cdd97`.
+VouchForge opens on a Solana token launchpad. Start a draft, set the supply and allocations, and plan vesting. Wallet actions are limited to devnet. The project token is $VFORG on mainnet, mint `C1UFdNPCQwecqTwkDacrSWXzrwBipf6qEJL4Hxznpump`. The original prototype remains in the history at `f4cdd97`.
 
 ## Start here
 
@@ -13,11 +13,11 @@ npm run build
 npm run preview
 ```
 
-Open the local URL printed by Vite. For editing, use `npm run dev`. The first build installs the separate pinned devnet dependencies and creates the browser module and its third-party notices. The portable site works below a repository path such as `/PactLaunch/`. A link ending in `?mint=ADDRESS` opens a specific report.
+Open the local URL printed by Vite. For editing, use `npm run dev`. The first build installs the separate pinned devnet dependencies and creates the browser module and its third-party notices. The portable site works below a repository path such as `/VouchForge/`. A link ending in `?mint=ADDRESS` opens a specific report.
 
 ## Workflows
 
-From Launchpad, enter a name and ticker or start with a blank draft. Save in Launch studio. **My drafts** resumes the latest save without replacing it when you start a new token. The ticker preview is decorative. No PACT balance or wallet connection is required to draft. Open **Research** to check any mainnet mint or **$PACT** for the project disclosures. Existing user-configured PactWatch monitors remain active while the app is visible.
+From Launchpad, enter a name and ticker or start with a blank draft. Save in Launch studio. **My drafts** resumes the latest save without replacing it when you start a new token. The ticker preview is decorative. No VFORG balance or wallet connection is required to draft. Open **Research** to check any mainnet mint or **$VFORG** for the project disclosures. Existing user-configured PactWatch monitors remain active while the app is visible.
 
 | View | Evidence or action | Important boundary |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ From Launchpad, enter a name and ticker or start with a blank draft. Save in Lau
 | Commitments | Append dated self-reports, disputes and linked evidence, export exact record, sign a digest for a devnet mint | A memo proves the signer made a statement. It does not authenticate a project's team or prove delivery. |
 | PactLock | Calculate installments, fund a Streamflow V2 devnet stream, look it up by ID and claim from a second wallet | A preview has no funds. Funding is irreversible. Recipients can withdraw vested tokens and the protocol may settle at completion. |
 
-### Review the PACT test case
+### Review the VFORG test case
 
 1. Select **Token report** on Launchpad. Switch between Live report and Launch snapshot. The snapshot ends at Solana slot 487976754 on December 30, 2026 at 23:26:39 UTC. See PactCheck → Ledger for the 19 explorer links. The launch price and market cap are separate listing observations. The USD chart approximates per-swap execution price from rounded dollar values.
 2. Compare outside-curve and total supply. The inventory calculation removes only identified Pump.fun bonding curve tokens. A wallet balance change can be a transfer, a swap or another movement. Confirm the transaction before assigning a cause.
@@ -37,9 +37,9 @@ From Launchpad, enter a name and ticker or start with a blank draft. Save in Lau
 4. Paste another token or try USDC. Check Sources and retrieval times. An absent field, a zero balance and an unresponsive provider are separate states. The request adapters sometimes retain a recent holder or risk response for up to five minutes during failures. That state is labeled and prevents a score.
 5. Save a token, create a wallet watch, and export a report. Save a draft and reload. Test token amount and allocation bounds before connecting a wallet.
 
-## PACT disclosure and treasury review
+## VFORG disclosure and treasury review
 
-Open **PactCheck → Disclosures** on the PACT mint. The page separates current provider fields from the dated [evidence](docs/PACT_EVIDENCE.md). It includes a searchable prior-mint list and a public export. This page does not give PACT credit toward a score. Read the [treasury proposal](docs/PACT_TREASURY.md), [provider review request](docs/RUGCHECK_REVIEW.md), [release review](docs/SECURITY_REVIEW.md) and [Phantom rehearsal](docs/PHANTOM_TEST.md) before proposing a release. The public mainnet scanner remains read-only.
+Open **PactCheck → Disclosures** on the VFORG mint. The page separates current provider fields from the dated [evidence](docs/VFORG_EVIDENCE.md). It includes a searchable prior-mint list and a public export. This page does not give VFORG credit toward a score. Read the [treasury proposal](docs/VFORG_TREASURY.md), [provider review request](docs/RUGCHECK_REVIEW.md), [release review](docs/SECURITY_REVIEW.md) and [Phantom rehearsal](docs/PHANTOM_TEST.md) before proposing a release. The public mainnet scanner remains read-only.
 
 ## Storage and hosting
 
@@ -55,7 +55,7 @@ Use the latest saved revision when editing from multiple tabs. If a conflict occ
 
 Use a separate test-only Phantom wallet on Solana devnet. Preview the simulation, check the signer, recipients, mint and expected debit, then explicitly approve inside the wallet only when you intend to submit. Recheck saved devnet receipts before retrying. Use the public signature lookup after a browser reset. A signature without the saved approval can only verify transaction status. Keep an exported record in the exact JSON property order used for its SHA-256 digest. See [the transaction module](devkit/README.md) and [the independent PactLock engineering preview](contracts/pactlock/README.md).
 
-The Anchor program is undeployed and unaudited. Its source implements escrow rules for fungible token time locks, vesting and milestone bonds. It is separate from Streamflow and has distinct accrual semantics. It has no effect on existing PACT. This release has no mainnet signing, token sale, fundraising, automatic buyer compensation or public creator identity registry.
+The Anchor program is undeployed and unaudited. Its source implements escrow rules for fungible token time locks, vesting and milestone bonds. It is separate from Streamflow and has distinct accrual semantics. It has no effect on existing VFORG. This release has no mainnet signing, token sale, fundraising, automatic buyer compensation or public creator identity registry.
 
 ## Checks and release
 

@@ -9,7 +9,7 @@ import {
   ScrollText,
   BookOpen,
 } from 'lucide-react'
-import { PACT, pactDisclosuresUrl } from '../lib/feeds'
+import { VFORG, pactDisclosuresUrl } from '../lib/feeds'
 import { short } from '../lib/report'
 import type { Draft } from '../lib/book'
 import { CopyButton } from './report'
@@ -42,10 +42,10 @@ export function Launchpad({
     >
       <header className="padHeader">
         <div className="padWidth padBar">
-          <a className="padBrand" href="./" aria-label="PactLaunch home">
-            <img src="./pact.svg" width="35" height="35" alt="" />
+          <a className="padBrand" href="./" aria-label="VouchForge home">
+            <img src="./vouchforge.svg" width="35" height="35" alt="" />
             <span>
-              Pact<b>Launch</b>
+              Vouch<b>Forge</b>
             </span>
           </a>
           <nav id="padNav" className={menu ? 'expanded' : ''} aria-label="Main">
@@ -55,7 +55,7 @@ export function Launchpad({
             <button onClick={() => nav('PactLock')}>Vesting</button>
             <button onClick={() => nav('Commitments')}>Commitments</button>
             <button onClick={() => nav('Overview')}>Research</button>
-            <a href={pactDisclosuresUrl}>$PACT</a>
+            <a href={pactDisclosuresUrl}>$VFORG</a>
           </nav>
           <button className="padWorkspace" onClick={() => nav(drafts.length ? 'Launch studio' : 'Profile')}>
             <FolderOpen size={17} />
@@ -139,23 +139,23 @@ export function Launchpad({
         <section className="padProject" aria-labelledby="projectTitle">
           <div className="padWidth padProjectInner">
             <div className="padMark">
-              <img alt="" src="./pact.svg" width="42" height="42" />
+              <img alt="" src="./vouchforge.svg" width="42" height="42" />
             </div>
             <div>
               <h2 id="projectTitle">
-                $PACT <span>Project token</span>
+                $VFORG <span>Project token</span>
               </h2>
-              <p>See how PactLaunch reports supply, creator holdings and vesting for our own token.</p>
+              <p>See how VouchForge reports supply, creator holdings and vesting for our own token.</p>
               <div className="padMint">
-                Solana mainnet <span>·</span> <span title={PACT}>{short(PACT, 6)}</span>
-                <CopyButton value={PACT} what="PACT mint" />
+                Solana mainnet <span>·</span> <span title={VFORG}>{short(VFORG, 6)}</span>
+                <CopyButton value={VFORG} what="VFORG mint" />
               </div>
             </div>
             <div className="padLinks">
               <a href={pactDisclosuresUrl}>
                 Disclosures <ArrowUpRight size={16} />
               </a>
-              <a href={'?mint=' + PACT}>
+              <a href={'?mint=' + VFORG}>
                 Token report <ArrowRight size={16} />
               </a>
             </div>

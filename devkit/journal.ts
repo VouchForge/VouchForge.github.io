@@ -3,8 +3,8 @@ import { Buffer } from 'buffer';
 import bs58 from 'bs58';
 import { PublicKey } from '@solana/web3.js';
 
-const prefix = 'pactlaunch.devnet.v1/';
-export const changeEvent = 'pactlaunch:receipt';
+const prefix = 'vouchforge.devnet.v1/';
+export const changeEvent = 'vouchforge:receipt';
 export async function hashMessage(bytes: Uint8Array) {
   return Buffer.from(await crypto.subtle.digest('SHA-256', Uint8Array.from(bytes))).toString('hex');
 }

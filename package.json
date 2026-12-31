@@ -1,5 +1,5 @@
 {
-  "name": "pactlaunch",
+  "name": "vouchforge",
   "version": "0.2.0",
   "description": "Portable Solana token reports, watchlists, and devnet creator tools",
   "private": true,

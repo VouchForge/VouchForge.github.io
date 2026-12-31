@@ -50,7 +50,7 @@ export async function walletReadiness() {
   await record(
     'Receipt storage',
     () => {
-      const id = 'pactlaunch.check/' + crypto.randomUUID()
+      const id = 'vouchforge.check/' + crypto.randomUUID()
       const storage = window.localStorage
       try {
         storage.setItem(id, id)
@@ -66,7 +66,7 @@ export async function walletReadiness() {
     async () => {
       if (!navigator.locks?.request) throw Error('Web Locks are required.')
       await navigator.locks.request(
-        'pactlaunch.check/' + crypto.randomUUID(),
+        'vouchforge.check/' + crypto.randomUUID(),
         { ifAvailable: true },
         async (lock) => {
           if (!lock) throw Error('Browser lock unavailable.')

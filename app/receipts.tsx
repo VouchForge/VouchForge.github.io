@@ -55,12 +55,12 @@ export function Receipts({ book }: { book: Book }) {
     void read()
     void poll()
     const timer = window.setInterval(poll, 20000)
-    window.addEventListener('pactlaunch:receipt', read)
+    window.addEventListener('vouchforge:receipt', read)
     window.addEventListener('storage', read)
     return () => {
       stopped = true
       clearInterval(timer)
-      window.removeEventListener('pactlaunch:receipt', read)
+      window.removeEventListener('vouchforge:receipt', read)
       window.removeEventListener('storage', read)
     }
   }, [])
@@ -131,7 +131,7 @@ export function Receipts({ book }: { book: Book }) {
           <button
             className="btn"
             onClick={() =>
-              download('PactLaunch_devnet_receipts.json', {
+              download('VouchForge_devnet_receipts.json', {
                 network: 'devnet',
                 exportedAt: new Date().toISOString(),
                 receipts: rows,
@@ -171,7 +171,7 @@ export function Receipts({ book }: { book: Book }) {
             </button>
             <button
               className="btn"
-              onClick={() => download('PactLaunch_devnet_' + x.signature.slice(0, 8) + '.json', x)}
+              onClick={() => download('VouchForge_devnet_' + x.signature.slice(0, 8) + '.json', x)}
             >
               <Download size={14} /> Save receipt
             </button>

@@ -1,36 +1,36 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { explain } from '../lib/report'
-import { PACT, USDC, valid, program, newer, parseMint, dex, provider } from '../lib/feeds'
+import { VFORG, USDC, valid, program, newer, parseMint, dex, provider } from '../lib/feeds'
 import { curve, trades, owners } from '../lib/baseline'
 import { GET } from '../app/api/scan/route'
 const chain = { at: 1, v: { supply: 100, program, decimals: 6, raw: '100000000' } }
 test('32 byte Base58 public address, no paths or malformed strings', () => {
-  for (const address of [PACT, USDC, program, newer, curve, ...Object.values(owners), '1'.repeat(32)])
+  for (const address of [VFORG, USDC, program, newer, curve, ...Object.values(owners), '1'.repeat(32)])
     assert.equal(valid(address), true)
   for (const address of [
     '',
-    'PACT',
+    'VFORG',
     '0'.repeat(44),
-    PACT + '/',
-    PACT + '\n',
+    VFORG + '/',
+    VFORG + '\n',
     '1'.repeat(33),
     'z'.repeat(44),
-    PACT.slice(0, -3),
+    VFORG.slice(0, -3),
     'https://foo',
   ])
     assert.equal(valid(address), false)
 })
 test('route rejects arbitrary parameters before calling a provider', async () => {
   for (const q of [
-    'mint=' + PACT + '&feed=toString',
+    'mint=' + VFORG + '&feed=toString',
     'mint=abc&feed=chain',
-    'mint=' + PACT + '&feed=http://invalid',
+    'mint=' + VFORG + '&feed=http://invalid',
   ])
     assert.equal((await GET(new Request('https://example.org/api/scan?' + q))).status, 400)
 })
 test('actual launch ledger matches reported holdings', () => {
-  const r = explain(PACT, {}, true)
+  const r = explain(VFORG, {}, true)
   assert.equal(trades.length, 19)
   assert.equal(new Set(trades.map((t) => t.tx)).size, 19)
   assert.equal(trades.filter((t) => t.qty < 0).length, 2)
@@ -42,14 +42,14 @@ test('actual launch ledger matches reported holdings', () => {
   assert.equal(r.balances[0].relative?.toFixed(2), '50.57')
   assert.equal(r.dev?.amount.toFixed(6), '16218672.979906')
   assert.equal(r.count, 3)
-  assert.equal(explain(PACT, {}).available, false)
+  assert.equal(explain(VFORG, {}).available, false)
   assert.equal(explain(USDC, {}, true).available, false)
 })
 test('prevents a wrong pool, wallet, or malicious ticker from being mistaken for a mint', () => {
   assert.ok(parseMint({ value: null }).invalid)
   assert.ok(parseMint({ value: { owner: USDC } }).invalid)
   assert.ok(parseMint({ value: { owner: program, data: { parsed: { type: 'account' } } } }).invalid)
-  const a = explain(PACT, {
+  const a = explain(VFORG, {
     chain: { v: { invalid: 'not a mint' }, at: 2 },
     jup: { v: { name: 'bad' }, at: 2 },
   })
@@ -81,7 +81,7 @@ test('owners merge, repeated accounts deduplicate and partial coverage is retain
     { address: 'bbb', owner: owners.A, amount: 10 },
     { address: 'ccc', owner: owners.A, amount: 8 },
   ]
-  const r = explain(PACT, { chain, holders: { v: { rows }, at: 1 } })
+  const r = explain(VFORG, { chain, holders: { v: { rows }, at: 1 } })
   assert.equal(r.balances.length, 1)
   assert.equal(r.balances[0].relative, 45)
   assert.equal(r.covered, 78)
@@ -97,7 +97,7 @@ test('pair matching requires Solana and base mint, respects zeros and primary li
   const p = {
     pairAddress: curve,
     chainId: 'solana',
-    baseToken: { address: PACT },
+    baseToken: { address: VFORG },
     priceUsd: '0.000012',
     txns: { h24: { buys: 0, sells: 0 } },
     volume: { h24: 0 },
@@ -105,29 +105,29 @@ test('pair matching requires Solana and base mint, respects zeros and primary li
   assert.throws(() => dex([p], USDC))
   const v = dex(
     [p, { ...p, chainId: 'other' }, { ...p, priceUsd: '0.000013', liquidity: { usd: 3 } }],
-    PACT,
+    VFORG,
   )
-  const r = explain(PACT, { dex: { v, at: 1 } })
+  const r = explain(VFORG, { dex: { v, at: 1 } })
   assert.equal(r.pairs.length, 2)
   assert.equal(r.price, 0.000013)
   assert.equal(r.stats['24h'].volume, 0)
   assert.equal(r.stats['1h'].volume, null)
 })
-test('mocked application route accepts $PACT and USDC separately, handles empty provider results', async () => {
+test('mocked application route accepts $VFORG and USDC separately, handles empty provider results', async () => {
   const save = global.fetch
   try {
     global.fetch = async () =>
       Response.json([
         {
-          id: PACT,
-          name: 'Pact Launch',
-          symbol: '$PACT',
+          id: VFORG,
+          name: 'VouchForge',
+          symbol: '$VFORG',
           stats24h: { numBuys: 17, numSells: 2, buyVolume: 125.8262, sellVolume: 43.7017 },
         },
         { id: USDC, name: 'USD Coin', usdPrice: 1 },
       ])
     for (const [m, name] of [
-      [PACT, 'Pact Launch'],
+      [VFORG, 'VouchForge'],
       [USDC, 'USD Coin'],
     ]) {
       const x = await GET(new Request('https://example.org/api/scan?feed=jup&mint=' + m))
@@ -139,20 +139,20 @@ test('mocked application route accepts $PACT and USDC separately, handles empty 
   }
 })
 
-test('a PACT launch comparison requires an observed creator balance', () => {
+test('a VFORG launch comparison requires an observed creator balance', () => {
   const current = {
     at: 2,
     v: { rows: [{ owner: owners.C, amount: 13718672.979906, raw: '13718672979906' }] },
   }
-  assert.equal(explain(PACT, { holders: current }).fromLaunch, -2500000)
+  assert.equal(explain(VFORG, { holders: current }).fromLaunch, -2500000)
   assert.equal(explain(USDC, { holders: current }).fromLaunch, null)
-  assert.equal(explain(PACT, {}).fromLaunch, null)
+  assert.equal(explain(VFORG, {}).fromLaunch, null)
 })
 import { keepEvidence } from '../lib/client'
 test('caches only recent holder evidence for the same mint with an explicit time', () => {
-  const d = keepEvidence(PACT, 'rug', { at: 1000, v: { creator: owners.C } })
+  const d = keepEvidence(VFORG, 'rug', { at: 1000, v: { creator: owners.C } })
   assert.ok(d.v)
   assert.equal(keepEvidence(USDC, 'rug', { at: 2000, error: 'Timeout' }).v, undefined)
-  assert.equal(keepEvidence(PACT, 'rug', { at: 2000, error: 'Timeout' }).fallbackAt, 1000)
-  assert.equal(keepEvidence(PACT, 'rug', { at: 301000, error: 'Timeout' }).v, undefined)
+  assert.equal(keepEvidence(VFORG, 'rug', { at: 2000, error: 'Timeout' }).fallbackAt, 1000)
+  assert.equal(keepEvidence(VFORG, 'rug', { at: 301000, error: 'Timeout' }).v, undefined)
 })

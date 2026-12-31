@@ -9,7 +9,7 @@ const kit = fileURLToPath(new URL('../devkit/', import.meta.url))
 function npm(...args) {
   execFileSync(process.execPath, [process.env.npm_execpath, ...args], { cwd: kit, stdio: 'inherit' })
 }
-const marker = join(kit, 'node_modules', '.pactlaunch-install')
+const marker = join(kit, 'node_modules', '.vouchforge-install')
 const version = createHash('sha256')
   .update(readFileSync(join(kit, 'package.json')))
   .update(readFileSync(join(kit, 'package-lock.json')))

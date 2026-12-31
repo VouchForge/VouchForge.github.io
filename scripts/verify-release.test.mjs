@@ -15,7 +15,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 test('the release verifier rejects drift and unreviewed additions after build', (t) => {
-  const root = mkdtempSync(join(tmpdir(), 'pactlaunch-verify-'))
+  const root = mkdtempSync(join(tmpdir(), 'vouchforge-verify-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
   const dist = join(root, 'dist')
   cpSync(new URL('../dist/', import.meta.url), dist, { recursive: true })
@@ -25,7 +25,7 @@ test('the release verifier rejects drift and unreviewed additions after build', 
   const initial = check()
   assert.equal(initial.status, 0, initial.stderr)
   const js = readdirSync(join(dist, 'assets')).find((name) => name.endsWith('.js'))
-  for (const file of ['index.html', 'signing-policy.txt', 'SHA256SUMS', 'pact.svg', join('assets', js)]) {
+  for (const file of ['index.html', 'signing-policy.txt', 'SHA256SUMS', 'vouchforge.svg', join('assets', js)]) {
     const path = join(dist, file)
     const original = readFileSync(path, 'utf8')
     writeFileSync(

@@ -112,7 +112,7 @@ export function Coin({ ticker }: { ticker: string }) {
             >
               <text>
                 <textPath href="#rimTop" startOffset="50%">
-                  PACTLAUNCH
+                  VOUCHFORGE
                 </textPath>
               </text>
               <text>

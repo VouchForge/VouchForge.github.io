@@ -124,7 +124,7 @@ function verifyMessage(input: LaunchIntent, tx: Transaction, keys: ReturnType<ty
       keys: [{ pubkey: owner, isSigner: true, isWritable: false }],
       data: Buffer.from(
         JSON.stringify({
-          app: 'PactLaunch',
+          app: 'VouchForge',
           cluster: 'devnet',
           mint: input.mint,
           project: input.classic ? `${name} (${symbol})` : undefined,

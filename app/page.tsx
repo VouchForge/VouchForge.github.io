@@ -36,7 +36,7 @@ import {
   Database,
   Wallet,
 } from 'lucide-react'
-import { PACT, USDC, valid, urls, type Bundle } from '../lib/feeds'
+import { VFORG, USDC, valid, urls, type Bundle } from '../lib/feeds'
 import { explain, short, pct, number, type Report } from '../lib/report'
 import { scan, feeds } from '../lib/client'
 import { trades, cutoff } from '../lib/baseline'
@@ -88,7 +88,7 @@ const descriptions: Record<string, string> = {
   Guide: 'How to read the data and test the creator tools.',
 }
 const examples = [
-  { mint: PACT, symbol: 'PACT' },
+  { mint: VFORG, symbol: 'VFORG' },
   { mint: USDC, symbol: 'USDC' },
   { mint: 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN', symbol: 'JUP' },
 ]
@@ -158,7 +158,7 @@ function Review({ r, go, nav }: { r: Report; go: (s: string) => void; nav: (s: s
         </div>
         {r.fromLaunch != null && (
           <p className="fine">
-            Change since launch record · {number(r.fromLaunch, false)} PACT. A balance change alone cannot
+            Change since launch record · {number(r.fromLaunch, false)} VFORG. A balance change alone cannot
             establish a sale.
           </p>
         )}
@@ -166,9 +166,9 @@ function Review({ r, go, nav }: { r: Report; go: (s: string) => void; nav: (s: s
           <button className="textButton" onClick={() => nav('PactScore')}>
             Creator history <ArrowRight size={15} />
           </button>
-          {r.mint === PACT && (
+          {r.mint === VFORG && (
             <button className="textButton" onClick={() => go('Disclosures')}>
-              PACT disclosures <ArrowRight size={15} />
+              VFORG disclosures <ArrowRight size={15} />
             </button>
           )}
           <button className="btn" onClick={() => nav('PactWatch')}>
@@ -192,7 +192,7 @@ function Guide() {
           Paste a Solana mainnet mint at the top. Press Enter to request a report. The Sources tab shows
           retrieval times and coverage. Provider caches, outages and network limits can delay results.
         </p>
-        <h3>How is PACT measured?</h3>
+        <h3>How is VFORG measured?</h3>
         <p>
           The launch view uses 19 Solscan swaps up to slot 487976754. Chart points show each trade’s
           approximate dollar value divided by its token quantity. The horizontal axis counts swaps. Switch
@@ -207,8 +207,8 @@ function Guide() {
           token’s safety or likely return.
         </p>
         <div className="linkList">
-          <Link href="https://github.com/pcmmns/PactLaunch">Original project</Link>
-          <Link href="https://x.com/pactlaunch">Project on X</Link>
+          <Link href="https://github.com/pcmmns/VouchForge">Original project</Link>
+          <Link href="https://x.com/vouchforge">Project on X</Link>
         </div>
       </article>
       <article className="panel piece">
@@ -255,7 +255,7 @@ export function entryView(search: string) {
   if (mint) {
     const display = mint.slice(0, 80)
     if (!valid(mint)) return { view: 'Overview', invalid: display }
-    const disclosures = mint === PACT && params.get('report') === 'disclosures'
+    const disclosures = mint === VFORG && params.get('report') === 'disclosures'
     return { view: disclosures ? 'PactCheck' : 'Overview', mint, disclosures }
   }
   return { view: paths.get(params.get('view') || '') || 'Launchpad' }
@@ -266,7 +266,7 @@ export default function Page() {
   const [launchSeed, setLaunchSeed] = useState<TokenIdentity>()
   const [view, setView] = useState('Launchpad'),
     [tab, setTab] = useState('Checks'),
-    [m, mint] = useState(PACT),
+    [m, mint] = useState(VFORG),
     [b, setB] = useState<Bundle>({}),
     [refresh, update] = useState(0),
     [loaded, start] = useState(false),
@@ -283,7 +283,7 @@ export default function Page() {
   const input = useRef<HTMLInputElement>(null),
     timer = useRef<number | undefined>(undefined)
   const live = explain(m, b),
-    archive = m === PACT && (historic || (!live.available && !live.invalid)),
+    archive = m === VFORG && (historic || (!live.available && !live.invalid)),
     r = archive ? explain(m, {}, true) : live
   const isScan = view === 'PactCheck' || view === 'Overview',
     starred = book.stars.some((x) => x.mint === m),
@@ -321,9 +321,9 @@ export default function Page() {
   function go(s: string) {
     nav('PactCheck')
     setTab(s)
-    if (s === 'Disclosures' && m === PACT) {
+    if (s === 'Disclosures' && m === VFORG) {
       const url = new URL(location.href)
-      url.searchParams.set('mint', PACT)
+      url.searchParams.set('mint', VFORG)
       url.searchParams.set('report', 'disclosures')
       window.history.replaceState(null, '', url)
     }
@@ -360,13 +360,13 @@ export default function Page() {
       toggle(false)
       showExport(false)
       setTab(route.disclosures ? 'Disclosures' : 'Checks')
-      mint(route.mint || PACT)
+      mint(route.mint || VFORG)
       setB({})
       stamp(0)
       busy(true)
       record(false)
       write(route.invalid || '')
-      fail(route.invalid ? 'Invalid mint in URL. Showing the PACT example.' : '')
+      fail(route.invalid ? 'Invalid mint in URL. Showing the VFORG example.' : '')
       suggesting(!!route.invalid)
       update((x) => x + 1)
     }
@@ -493,9 +493,9 @@ export default function Page() {
       {menu && <div className="scrim" onClick={() => toggle(false)} />}
       <aside className={'sidebar ' + (menu ? 'show' : '')}>
         <button className="brand" onClick={() => nav('Launchpad')}>
-          <img alt="" src="./pact.svg" width="37" height="37" />
+          <img alt="" src="./vouchforge.svg" width="37" height="37" />
           <span>
-            Pact<b>Launch</b>
+            Vouch<b>Forge</b>
           </span>
         </button>
         <div className="navlist">
@@ -665,7 +665,7 @@ export default function Page() {
         </header>
         <main className="wrap stack">
           <div className="crumb">
-            <button onClick={() => nav('Launchpad')}>PactLaunch</button>
+            <button onClick={() => nav('Launchpad')}>VouchForge</button>
             <ChevronRight size={13} />
             {view}
             {isScan && (
@@ -760,7 +760,7 @@ export default function Page() {
                   </button>
                 </div>
               </div>
-              {m === PACT && (
+              {m === VFORG && (
                 <div className="range">
                   <div className="segment">
                     <button
@@ -850,7 +850,7 @@ export default function Page() {
                       'Holders',
                       'Creator',
                       'Markets',
-                      ...(m === PACT ? ['Disclosures', 'Ledger'] : []),
+                      ...(m === VFORG ? ['Disclosures', 'Ledger'] : []),
                       'Sources',
                     ].map((t) => (
                       <button
@@ -865,7 +865,7 @@ export default function Page() {
                       </button>
                     ))}
                   </div>
-                  {m === PACT && tab === 'Disclosures' ? (
+                  {m === VFORG && tab === 'Disclosures' ? (
                     <PactDisclosures mint={m} b={b} archive={archive} go={go} />
                   ) : tab === 'Ledger' ? (
                     <Ledger />

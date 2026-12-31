@@ -2,9 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { checkSigningRelease } from '../scripts/release'
 
-const official = 'https://pcmmns.github.io/PactLaunch/'
+const official = 'https://pcmmns.github.io/VouchForge/'
 const integrity = 'sha384-' + 'a'.repeat(64)
-const enabled = 'PactLaunch devnet enabled ' + integrity + '\n'
+const enabled = 'VouchForge devnet enabled ' + integrity + '\n'
 const scriptURL = new URL('../scripts/release.ts', import.meta.url).href
 
 function setup(t: import('node:test').TestContext) {
@@ -71,10 +71,10 @@ test('each devnet guard requires a fresh policy bound to the built entry and hos
 test('frames, unrelated Pages projects, remote previews and unknown service workers cannot sign', async (t) => {
   const { view, network, serviceWorker } = setup(t)
   for (const href of [
-    'http://pcmmns.github.io/PactLaunch/',
+    'http://pcmmns.github.io/VouchForge/',
     'https://pcmmns.github.io/other-project/',
-    'https://mugsy101.github.io/PactLaunch/',
-    'https://pcmmns.github.io.example.org/PactLaunch/',
+    'https://mugsy101.github.io/VouchForge/',
+    'https://pcmmns.github.io.example.org/VouchForge/',
     'https://example.org/',
     'http://localhost.example.org/',
   ]) {

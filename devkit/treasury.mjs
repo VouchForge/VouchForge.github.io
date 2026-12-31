@@ -11,7 +11,7 @@ import {
 } from '@solana/spl-token'
 
 const SQUADS = new PublicKey('SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf')
-const PACT = new PublicKey('C1UFdNPCQwecqTwkDacrSWXzrwBipf6qEJL4Hxznpump')
+const VFORG = new PublicKey('C1UFdNPCQwecqTwkDacrSWXzrwBipf6qEJL4Hxznpump')
 const GENESIS = '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d'
 const PREFIX = Buffer.from('multisig')
 const roles = new Map([
@@ -19,7 +19,7 @@ const roles = new Map([
   ['Vote', 2],
   ['Execute', 4],
 ])
-const fixed = { network: 'mainnet-beta', mint: PACT.toBase58(), program: SQUADS.toBase58(), threshold: 2 }
+const fixed = { network: 'mainnet-beta', mint: VFORG.toBase58(), program: SQUADS.toBase58(), threshold: 2 }
 export function template() {
   return {
     ...fixed,
@@ -56,7 +56,7 @@ export function review(plan) {
   exact(plan, template())
   requireCheck(
     Object.entries(fixed).every(([k, v]) => plan[k] === v),
-    'Expected the mainnet PACT 2-of-3 policy.',
+    'Expected the mainnet VFORG 2-of-3 policy.',
   )
   requireCheck(
     Number.isInteger(plan.timeLockSeconds) &&
@@ -76,7 +76,7 @@ export function review(plan) {
     requireCheck(
       PublicKey.isOnCurve(a) &&
         !members.has(member.address) &&
-        !a.equals(PACT) &&
+        !a.equals(VFORG) &&
         !a.equals(SQUADS) &&
         !a.equals(TOKEN),
       'Use distinct public signer addresses.',
@@ -104,14 +104,14 @@ export function review(plan) {
     [PREFIX, multisig.toBuffer(), Buffer.from('vault'), Buffer.from([plan.vaultIndex])],
     SQUADS,
   )
-  const ata = getAssociatedTokenAddressSync(PACT, vault, true, TOKEN)
+  const ata = getAssociatedTokenAddressSync(VFORG, vault, true, TOKEN)
   requireCheck(
     !PublicKey.isOnCurve(multisig) && !multisig.equals(vault) && vault.equals(key(plan.vault)),
     'Check governance and vault addresses separately.',
   )
   requireCheck(
     ata.equals(key(plan.pactTokenAccount)),
-    'Token-2022 account does not match the vault and PACT.',
+    'Token-2022 account does not match the vault and VFORG.',
   )
   return { multisig, vault, ata, members }
 }
@@ -157,7 +157,7 @@ export async function check(plan, connection) {
   const { multisig, vault, ata } = config
   requireCheck((await connection.getGenesisHash()) === GENESIS, 'Unexpected network.')
   const commitment = 'finalized'
-  const accounts = await connection.getMultipleAccountsInfoAndContext([multisig, vault, PACT, ata], {
+  const accounts = await connection.getMultipleAccountsInfoAndContext([multisig, vault, VFORG, ata], {
     commitment,
   })
   const slot = accounts.context.slot
@@ -172,14 +172,14 @@ export async function check(plan, connection) {
       (!wallet.executable && wallet.owner.equals(SystemProgram.programId) && !wallet.data.length),
     'Unexpected vault account.',
   )
-  const state = unpackMint(PACT, mint, TOKEN)
+  const state = unpackMint(VFORG, mint, TOKEN)
   requireCheck(
     !mint.executable &&
       state.isInitialized &&
       !state.freezeAuthority &&
       !state.mintAuthority &&
       state.decimals === 6,
-    'Unexpected PACT mint state.',
+    'Unexpected VFORG mint state.',
   )
   let balance = null
   if (token !== null) {
@@ -187,14 +187,14 @@ export async function check(plan, connection) {
     requireCheck(
       !token.executable &&
         a.owner.equals(vault) &&
-        a.mint.equals(PACT) &&
+        a.mint.equals(VFORG) &&
         a.isInitialized &&
         !a.isFrozen &&
         !a.delegate &&
         !a.delegatedAmount &&
         !a.closeAuthority &&
         !a.isNative,
-      'Review the PACT token account controls.',
+      'Review the VFORG token account controls.',
     )
     balance = a.amount.toString()
   }

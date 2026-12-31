@@ -1,10 +1,10 @@
-# PactLaunch release controls
+# VouchForge release controls
 
 This release permits **devnet wallet actions only**. The token scanner reads mainnet data. Neither a successful build nor a complete holder report approves mainnet signing.
 
 ## What runs on each release
 
-The portable and PactLock jobs run with read-only repository permissions. Upload and deployment require a push to `pcmmns/PactLaunch` on `main`, or a manual pause run on that branch. The deployment rechecks both the current main commit and latest main push or dispatch run immediately before the Pages step. Failed reads stop deployment. The deployment job requires both validation jobs and uses the `github-pages` environment.
+The portable and PactLock jobs run with read-only repository permissions. Upload and deployment require a push to `pcmmns/VouchForge` on `main`, or a manual pause run on that branch. The deployment rechecks both the current main commit and latest main push or dispatch run immediately before the Pages step. Failed reads stop deployment. The deployment job requires both validation jobs and uses the `github-pages` environment.
 
 The release bundles the wallet client with the UI. The production HTML contains SHA-384 integrity attributes for the entry script and stylesheet. A Content Security Policy allows just the approved script digest, local styles and fonts, local or embedded images, and the required API connections. The policy disables base tags, form submissions and embedded frames. Development mode uses Vite's normal module loader on loopback. Test the compiled build separately.
 
@@ -37,7 +37,7 @@ All three npm lockfiles must reference the official registry with SHA-512 integr
 The optional repository Actions variable `PACT_DEVNET_SIGNING` accepts `enabled` or `paused`. An unset variable builds a **paused** Pages artifact. Local development and local QA builds use devnet by default. The owner must explicitly enable devnet in Actions for a later reviewed main push. An unknown value fails the build. The signing guard requires a fresh, matching policy from the official HTTPS Pages path or a loopback preview. It rejects frames, a controlling service worker, redirects, missing or mismatched integrity, stale responses and excessive clock skew. A failed fetch leaves signing unavailable. Reading reports remains possible.
 
 1. Set the variable to `paused` so future pushes stay paused. In GitHub Actions, run the test and publish workflow on upstream main with **pause** checked. A manual run only publishes the paused state. The build, tests, environment approvals and Pages propagation take time. **Changing the variable alone does not update a static site.** Allow for Pages propagation. If publication is unavailable, use the repository owner's incident procedure to take the affected site offline.
-2. Verify the public policy reads `PactLaunch devnet paused` followed by the reviewed script digest. Check in both a new and a previously opened tab that the next wallet operation is refused. Preserve public transaction references, the deployment revision and the last known-good artifact. A pause cannot reverse an action already sent. A superseding main push can replace the pause run, so confirm the variable and the actual public artifact.
+2. Verify the public policy reads `VouchForge devnet paused` followed by the reviewed script digest. Check in both a new and a previously opened tab that the next wallet operation is refused. Preserve public transaction references, the deployment revision and the last known-good artifact. A pause cannot reverse an action already sent. A superseding main push can replace the pause run, so confirm the variable and the actual public artifact.
 3. Restore `enabled` only after reconciling receipts, reviewing the cause and approving a fresh deployment. Retest the live policy and both transaction types.
 
 For a local pause exercise, run `PACT_DEVNET_SIGNING=paused npm run build` and then `npm run preview`. Restore the regular local build with `npm run build`.

@@ -1,7 +1,7 @@
 'use client'
 import { useRef, useState, useEffect } from 'react'
 import { initial, bookSchema, type Book } from '../lib/book'
-const storageKey = 'pactlaunch.workspace.v1'
+const storageKey = 'vouchforge.workspace.v1'
 export function useBook() {
   const [book, setBook] = useState<Book>(initial),
     [mode, setMode] = useState(''),

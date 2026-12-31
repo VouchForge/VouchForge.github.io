@@ -1,6 +1,6 @@
 # PactLock · devnet engineering preview
 
-This standalone Anchor program is an **undeployed, unaudited** prototype. No key, executable deployment, source of funds, or real lock is included. The program ID is a placeholder. The separate Streamflow path uses its own contract and different vesting terms. No existing token, including PACT, gains any protection by installing this code.
+This standalone Anchor program is an **undeployed, unaudited** prototype. No key, executable deployment, source of funds, or real lock is included. The program ID is a placeholder. The separate Streamflow path uses its own contract and different vesting terms. No existing token, including VFORG, gains any protection by installing this code.
 
 ## What it enforces
 

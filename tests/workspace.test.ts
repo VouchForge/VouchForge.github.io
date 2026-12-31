@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { initial, bookSchema, validate, validHttps, digest, type Draft } from '../lib/book'
-import { PACT } from '../lib/feeds'
+import { VFORG } from '../lib/feeds'
 import { vest } from '../lib/schedule'
 const draft: Draft = {
   id: 'd',
@@ -53,7 +53,7 @@ test('reject dangerous URLs, invalid wallets and unspecified bond release terms'
     assert.equal(validHttps(site), false)
   assert.ok(validate({ ...draft, wallet: 'invalid' }))
   assert.ok(validate({ ...draft, bond: '3' }))
-  assert.equal(validate({ ...draft, bond: '0.5', terms: 'Review at deadline', wallet: PACT }), '')
+  assert.equal(validate({ ...draft, bond: '0.5', terms: 'Review at deadline', wallet: VFORG }), '')
 })
 test('workspace parser bounds custom values and removes unknown fields', () => {
   assert.deepEqual(bookSchema.parse({ ...initial, admin: true }), initial)

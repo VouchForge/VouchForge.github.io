@@ -1,4 +1,4 @@
-# PactLaunch devnet kit
+# VouchForge devnet kit
 
 The wallet module ships with the integrity-checked Pages entry. All transactions use the Solana devnet RPC and verify the cluster genesis hash. The module cannot select mainnet, accept a custom endpoint, import a secret or sign an arbitrary payload. The separate mainnet scanner is read-only.
 

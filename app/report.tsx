@@ -24,7 +24,7 @@ import {
   BookOpenCheck,
   WalletCards,
 } from 'lucide-react'
-import { PACT, labels, urls, type Bundle, type Data } from '../lib/feeds'
+import { VFORG, labels, urls, type Bundle, type Data } from '../lib/feeds'
 import { trades, owners } from '../lib/baseline'
 import { type Report, type Holder, type Check as Rule, short, pct, number, money } from '../lib/report'
 import { feeds } from '../lib/client'
@@ -69,9 +69,9 @@ function Account({ id }: { id: string }) {
 }
 export function Avatar({ mint, symbol }: { mint: string; symbol?: string }) {
   return (
-    <div className={'avatar ' + (mint === PACT ? 'pact' : '')} aria-hidden>
-      {mint === PACT ? (
-        <img width="38" height="38" alt="" src="./pact.svg" />
+    <div className={'avatar ' + (mint === VFORG ? 'pact' : '')} aria-hidden>
+      {mint === VFORG ? (
+        <img width="38" height="38" alt="" src="./vouchforge.svg" />
       ) : (
         (symbol || mint).slice(0, 2).toUpperCase()
       )}
@@ -458,7 +458,7 @@ export function Ledger() {
     <article className="panel piece">
       <div className="piecehead">
         <BookOpenCheck />
-        <h3>PACT launch ledger</h3>
+        <h3>VFORG launch ledger</h3>
       </div>
       <p className="fine">
         December 30, 2026 through slot 487976754. Every swap below links to the transaction. Figures are
@@ -471,7 +471,7 @@ export function Ledger() {
               <th>Slot</th>
               <th>Wallet</th>
               <th>Side</th>
-              <th>PACT</th>
+              <th>VFORG</th>
               <th>Value</th>
             </tr>
           </thead>
@@ -510,11 +510,11 @@ function Delta({ r }: { r: Report }) {
         <span>Creator balance since launch record</span>
         <b>
           {d > 0 ? '+' : ''}
-          {number(d)} PACT
+          {number(d)} VFORG
         </b>
       </div>
       <p className="fine">
-        Compared with 16,218,672.98 PACT at the December 30 snapshot. A balance change alone cannot
+        Compared with 16,218,672.98 VFORG at the December 30 snapshot. A balance change alone cannot
         establish a sale.
       </p>
     </div>
@@ -535,11 +535,11 @@ function Creator({ r, archive }: { r: Report; archive: boolean }) {
         <Fact title="Of total supply">{pct(r.creatorPct)}</Fact>
         {!!r.outside && <Fact title="Of tokens off curve">{pct(r.dev?.relative)}</Fact>}
         <Delta r={r} />
-        {r.mint === PACT && !archive && (
+        {r.mint === VFORG && !archive && (
           <div className="proof">
             <b>Dec 30 · Direct transfer</b>
             <p className="fine">
-              The launch wallet sent 2,500,000 PACT to 9z332…1q1Q8 after the snapshot. This transfer alone
+              The launch wallet sent 2,500,000 VFORG to 9z332…1q1Q8 after the snapshot. This transfer alone
               does not identify the recipient or establish a sale.
             </p>
             <Link href="https://solscan.io/tx/2Zu8DPp79XUjQ6JJ7nwyq1Dx7LF3X2H4f1A9rMYFHtUmKsoPmmY7wDjFTakuKtSvD8km2ucmxZazebZC29GGPs8q">
@@ -555,9 +555,9 @@ function Creator({ r, archive }: { r: Report; archive: boolean }) {
       <article className="panel piece">
         <div className="piecehead">
           <WalletCards />
-          <h3>{r.mint === PACT ? 'PactLaunch commitments' : 'Disclosure review'}</h3>
+          <h3>{r.mint === VFORG ? 'VouchForge commitments' : 'Disclosure review'}</h3>
         </div>
-        {r.mint === PACT ? (
+        {r.mint === VFORG ? (
           <>
             <p>
               At launch, the project described funding a transparency platform. Its public demo contained
@@ -568,8 +568,8 @@ function Creator({ r, archive }: { r: Report; archive: boolean }) {
               evidence.
             </p>
             <div className="linkList">
-              <Link href="https://pcmmns.github.io/PactLaunch/">PactLaunch demo</Link>
-              <Link href="https://github.com/pcmmns/PactLaunch">Project source</Link>
+              <Link href="https://pcmmns.github.io/VouchForge/">VouchForge demo</Link>
+              <Link href="https://github.com/pcmmns/VouchForge">Project source</Link>
             </div>
           </>
         ) : (
@@ -672,7 +672,7 @@ function Sources({ r, b, archive }: { r: Report; b: Bundle; archive: boolean }) 
       <div className="linkList">
         <Link href={urls(r.mint).chain}>Solscan</Link>
         <Link href={'https://dexscreener.com/solana/' + r.mint}>DEX Screener</Link>
-        {(r.reserve > 0 || r.mint === PACT) && (
+        {(r.reserve > 0 || r.mint === VFORG) && (
           <Link href={'https://pump.fun/coin/' + r.mint}>Pump.fun</Link>
         )}
         <Link href={'https://rugcheck.xyz/tokens/' + r.mint}>RugCheck</Link>
@@ -717,7 +717,7 @@ export function Panels({
         </article>
         <Distribution r={r} go={go} />
       </div>
-      {archive && r.mint === PACT && (
+      {archive && r.mint === VFORG && (
         <article className="panel piece">
           <h3>Historical RugCheck finding</h3>
           <p>

@@ -225,7 +225,7 @@ function memo(owner: PublicKey, mint: PublicKey, statement: string, project?: st
     programId: MEMO,
     keys: [{ pubkey: owner, isSigner: true, isWritable: false }],
     data: Buffer.from(
-      JSON.stringify({ app: 'PactLaunch', cluster: 'devnet', mint: mint.toString(), project, statement }),
+      JSON.stringify({ app: 'VouchForge', cluster: 'devnet', mint: mint.toString(), project, statement }),
     ),
   });
 }
