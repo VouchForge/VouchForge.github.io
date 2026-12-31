@@ -1,6 +1,6 @@
 # VouchForge
 
-VouchForge opens on a Solana token launchpad. Start a draft, set the supply and allocations, and plan vesting. Wallet actions are limited to devnet. $VFORG is planned and has not launched. The earlier $PACT token has mainnet mint `C1UFdNPCQwecqTwkDacrSWXzrwBipf6qEJL4Hxznpump`; its records do not describe $VFORG. The original prototype remains in the history at `f4cdd97`.
+VouchForge opens on a Solana token launchpad. Start a draft, set the supply and allocations, and plan vesting. Wallet actions are limited to devnet. The project owner reports that $VFORG launched at mint `7Kg2fVkfqBS5y97PodiPJPh7j69troaUBCMFE3zTpump`; this address has not been independently verified by this deployment. The earlier $PACT token has mainnet mint `C1UFdNPCQwecqTwkDacrSWXzrwBipf6qEJL4Hxznpump`; its records do not describe $VFORG. The original prototype remains in the history at `f4cdd97`.
 
 ## Start here
 
@@ -46,6 +46,8 @@ Open **PactCheck → Disclosures** on the PACT mint. The page separates current 
 The GitHub Pages entry uses Vite and `data-portable`. It calls public read APIs directly and stores workspace data in this browser. Browser CORS policy, privacy settings and rate limits can affect coverage. Clearing site data removes the portable workspace. Export it first. The mobile layout uses the menu for navigation.
 
 The Transparency Center distinguishes platform disclosures from token-level evidence. This deployment does not configure a verified fee schedule, platform wallet, treasury ledger, revenue history or development budget; those values are shown as unpublished or unavailable, not estimated. Token reports retain source and coverage labels, and an automated check is not a safety guarantee.
+
+In PactCheck → Transparency, download an evidence brief containing the displayed facts, authority checks, coverage labels and source retrieval information. Live source timestamps in the JSON are Unix milliseconds; cached data is marked separately. Historical briefs use the dated launch snapshot rather than current feeds. A downloaded brief is a point-in-time summary, not proof of identity, a guarantee of safety, or a substitute for checking the sources.
 
 The six PactCheck feeds share some infrastructure. If the largest-account index is unavailable, only addresses are taken from the current RugCheck report. For mints without a list, a recent finalized transaction can provide an explicitly unranked sample. Owners, amounts and mint supply must come from a separate finalized Solana read. The public fallback can return nine token accounts alongside the mint. A partial sample does not qualify for the full ownership check. A count of six feeds is a retrieval status and says nothing about token safety.
 

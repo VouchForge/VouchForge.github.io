@@ -218,6 +218,32 @@ export function Launchpad({
             <ArrowUpRight />
           </button>
         </section>
+        <section className="padWidth padEvidence" aria-labelledby="padEvidenceTitle">
+          <div className="padResearchHeading">
+            <div>
+              <span>THE VOUCHFORGE APPROACH</span>
+              <h2 id="padEvidenceTitle">Evidence before hype.</h2>
+            </div>
+            <p>Research is read-only. No automated check can guarantee a token is safe.</p>
+          </div>
+          <div className="padResearchGrid">
+            <article className="padResearchCard">
+              <h3>Sources, not just scores</h3>
+              <p>See where token facts come from and distinguish on-chain data from provider reports.</p>
+            </article>
+            <article className="padResearchCard">
+              <h3>Unknown means unknown</h3>
+              <p>Missing data and partial holder coverage are labeled, not treated as proof of safety.</p>
+            </article>
+            <article className="padResearchCard">
+              <h3>Take the evidence with you</h3>
+              <p>Download a token evidence brief with sources, coverage, and retrieval information.</p>
+            </article>
+          </div>
+          <button onClick={() => nav('Transparency Center')}>
+            Explore the Transparency Center <ArrowRight size={15} />
+          </button>
+        </section>
         <section className="padWidth padResearch" aria-label="Research dashboard">
           <div className="padResearchHeading">
             <div>

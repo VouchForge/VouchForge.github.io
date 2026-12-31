@@ -338,6 +338,19 @@
   color: #ffbc9e;
   font-size: 11px;
 }
+.padEvidence {
+  display: grid;
+  gap: 17px;
+  padding: 0 0 52px;
+}
+.padEvidence > button {
+  justify-self: start;
+  color: #b6d1bf;
+  gap: 8px;
+}
+.padEvidence > button:hover {
+  color: #fff;
+}
 .padResearch {
   display: grid;
   gap: 17px;
