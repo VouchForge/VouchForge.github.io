@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="silver" x1="22" x2="100" y1="15" y2="113" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff9eb"/>
+      <stop offset=".48" stop-color="#d8d0c1"/>
+      <stop offset="1" stop-color="#8f877b"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="35" x2="91" y1="36" y2="93" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff0b2"/>
+      <stop offset=".52" stop-color="#ffb81f"/>
+      <stop offset="1" stop-color="#d77a00"/>
+    </linearGradient>
+  </defs>
+  <path d="M64 7 116 37v54L64 121 12 91V37L64 7Z" stroke="url(#silver)" stroke-width="8" stroke-linejoin="round"/>
+  <path d="m21 42 43-25 34 20v17L64 34 31 53v21l33-19 30 17-17 10-13-8-44 26-14-8V48l15-6Z" fill="url(#silver)" stroke="#ffb21a" stroke-opacity=".62" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="m107 43-12-7v29L64 82 46 72 31 81l33 19 43-25V43Z" fill="url(#silver)" stroke="#ffb21a" stroke-opacity=".62" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="m64 45 26 15-26 15-26-15 26-15Z" fill="url(#gold)" stroke="#ffe5a0" stroke-width="2" stroke-linejoin="round"/>
+</svg>

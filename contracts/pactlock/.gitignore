@@ -1,0 +1,7 @@
+/target/
+/.validation/
+node_modules/
+.anchor/
+**/*-keypair.json
+.env
+.env.*

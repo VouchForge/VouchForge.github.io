@@ -1,0 +1,27 @@
+# PactLaunch devnet kit
+
+The ES module provides creator workflows for Solana devnet. It never accepts a private key, seed phrase, raw transaction to sign, RPC URL, or mainnet cluster selection. No operations start on import. Serve `devnet.mjs` and `THIRD_PARTY_NOTICES.txt` together over HTTPS. Permit connections to `https://api.devnet.solana.com`.
+
+## Browser integration
+
+1. Call `connectDevnet()` directly from a Connect button in a browser with injected Phantom. Ask the user to select Solana devnet in Phantom. Connecting only returns a public address. The app uses the fixed devnet RPC endpoint, verifies the full genesis hash and obtains a devnet blockhash. The helper cannot inspect or change the network displayed in Phantom.
+2. Build a proposal with `buildLaunch`, `buildMemo` or `buildVesting`. The builders read devnet accounts, estimate the fee and simulate the complete unsigned transaction. A funded devnet wallet is required even for simulation. The public RPC receives the wallet address and proposed on-chain data, including the commitment. Never include secrets.
+3. Present a review with all entered details, wallet, cluster, recipient, mint, stream address, exact token debit when present, and `estimatedDebitLamports / 1e9` in test SOL. That estimate already includes network fees, rent and protocol fees. Launch rent is itemized separately in `rentLamports`. Vesting rent is included only in the overall estimate. The fee and debit are estimates, not guaranteed maxima.
+4. Call `submitDevnet(preview)` from a separate explicit approval button. Pass the exact preview object. Editing inputs should discard it. A single-use preview expires with the blockhash. The helper verifies the connected account, checks for changed simulated costs, obtains a signature via Phantom, verifies the signed bytes and submits to devnet with preflight. If `confirmed` is false, show the signature and explorer link with a pending status. Check the explorer before retrying.
+
+## Contracts
+
+- `buildLaunch({owner,name,symbol,supply,decimals,commitment,uri?,classic?})` creates a new mint using only the wallet signer. A single atomic transaction initializes the mint, issues the entire supply to the owner’s associated token account, removes mint authority, and records the public commitment. There is no freeze authority. Default Token-2022 metadata has an immutable pointer, name, symbol and optional HTTPS URI. Content served by that URI can change. Optional classic SPL mode records name and ticker in the memo only, with no URI. No liquidity, exchange listing, sale or vesting is created at launch.
+- `buildMemo({owner,mint,commitment})` validates an existing devnet mint. A confirmed memo proves a statement by the signing wallet. A memo alone cannot authenticate a creator, reserve liquidity, or enforce a promise.
+- `vest({amount,decimals,start,cliff,end,now?})` is an offline calculator. UTC ISO dates are rounded down to whole seconds. The start may equal the cliff. The end must be later. Equal installments begin one period after the cliff. The calculator selects the shortest interval that divides both the duration and the integer base units exactly. A small or indivisible amount may unlock entirely at the end. Show the returned interval, installment count, next unlock and amount per installment.
+- `buildVesting({owner,mint,recipient,amount,decimals,start,cliff,end})` uses the existing Streamflow devnet program. Schedule the start at least two minutes ahead. Only initialized fixed-supply mints with no freeze authority and no extensions beyond metadata are accepted. Reserve some tokens for protocol fees. The returned `tokenDebit` includes those fees. Cancellation, transfer, top-up, pause, rate changes and automatic withdrawal are disabled. The recipient must claim unlocked tokens through a compatible Streamflow devnet client. The integration checks the actual simulated Streamflow account, terms and funded escrow. Streamflow is a third-party upgradeable program. This package does not provide an independent audit.
+
+All supply and amount inputs are decimal strings without exponents, signs or grouping, with 0–9 decimals. The total must fit a positive unsigned 64-bit integer in base units. Name and commitment allow up to 32 and 160 UTF-8 bytes respectively. Use 2–10 uppercase letters or digits for symbols.
+
+## Tests and rebuild
+
+Use Node 24 and install pinned packages with `npm ci --ignore-scripts`. Run `npm test` to type-check, bundle and exercise unsigned launches and memos in LiteSVM. Offline vesting tests check encoded instructions, schedule math and mismatched simulation data using synthetic account responses. No test connects a wallet, obtains a signature or submits a transaction.
+
+The optional `npm run test:protocol` reads the actual Streamflow devnet program and fee oracle via Solana RPC and executes the program in the local VM. The executable must match the pinned digest. Review changes to the program before updating this pin. An offline or rate-limited RPC can prevent this optional test from running.
+
+Source references include [Solana tokens](https://solana.com/docs/tokens), [simulating Solana transactions](https://solana.com/docs/rpc/http/simulatetransaction), and the [Streamflow client protocol interface](https://github.com/streamflow-finance/js-sdk). The browser module uses Solana libraries and a small independent implementation of the Streamflow V2 instruction and state layout.

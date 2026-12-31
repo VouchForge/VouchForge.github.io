@@ -1,0 +1,25 @@
+{
+  "name": "pactlaunch-devnet",
+  "version": "1.0.0",
+  "description": "Devnet-only token launch, vesting and public commitments",
+  "scripts": {
+    "build": "tsc --target es2022 --lib dom,es2022 --module esnext --moduleResolution bundler --strict --skipLibCheck --declaration --emitDeclarationOnly --outDir types devnet.ts && node build.mjs",
+    "test": "npm run build && node --test test.mjs",
+    "test:protocol": "npm run build && node --test --test-name-pattern=Streamflow test.mjs --protocol"
+  },
+  "type": "module",
+  "dependencies": {
+    "@solana/spl-token": "0.4.14",
+    "@solana/spl-token-metadata": "0.1.6",
+    "@solana/web3.js": "1.98.4",
+    "bs58": "5.0.0",
+    "buffer": "6.0.3"
+  },
+  "devDependencies": {
+    "litesvm": "0.6.0",
+    "typescript": "5.9.3",
+    "esbuild": "0.25.12",
+    "@types/node": "22.19.19"
+  },
+  "private": true
+}
