@@ -28,8 +28,8 @@
   --bg: #f5f6f8;
   --line: #dfe3e7;
   --soft: #edf0f2;
-  --gold: #f7bc48;
-  --jade: #136c5b;
+  --gold: #38dfd0;
+  --jade: #087c79;
   --rail: 210px;
   --pad: 22px;
   --g: 18px;
@@ -165,14 +165,14 @@ a,
 }
 button:hover:not(:disabled),
 a:hover {
-  color: #98620b;
+  color: #087c79;
 }
 button:disabled {
   opacity: 0.54;
   cursor: default;
 }
 :focus-visible {
-  outline: 3px solid #cf8e33;
+  outline: 3px solid #00a99f;
   outline-offset: 2px;
 }
 img,
@@ -347,7 +347,7 @@ footer,
   width: var(--rail);
   display: flex;
   flex-direction: column;
-  background: #14191f;
+  background: #071114;
   color: #bdc4ce;
   z-index: 6;
   overflow-y: auto;
@@ -363,7 +363,7 @@ footer,
   letter-spacing: -0.055em;
 }
 .brand b {
-  color: #f4be56;
+  color: #38dfd0;
 }
 .brand:hover:not(:disabled) {
   color: #fff;
@@ -419,7 +419,7 @@ footer,
     monospace;
   background: #34373a;
   padding: 2px 5px;
-  color: #ebc67b;
+  color: #a4e9e2;
   border-radius: 4px;
 }
 .sideend {
@@ -441,7 +441,7 @@ footer,
   padding: 8px;
   background: #293039;
   border-radius: 8px;
-  color: #e6bc72;
+  color: #88e4da;
 }
 .workspace small {
   display: block;
@@ -515,9 +515,9 @@ footer,
   gap: 10px;
 }
 .search:focus-within {
-  box-shadow: 0 0 0 3px #e9b14d24;
+  box-shadow: 0 0 0 3px #16bfb52a;
   background: white;
-  border-color: #dda842;
+  border-color: #00988e;
 }
 .search input {
   min-width: 0;
