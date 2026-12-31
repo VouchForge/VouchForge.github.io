@@ -8,16 +8,26 @@ import {
   TriangleAlert,
   Wallet,
 } from 'lucide-react'
-import { urls, type Bundle } from '../lib/feeds'
-import { money, number, pct, short, type Report } from '../lib/report'
+import { labels, urls, type Bundle } from '../lib/feeds'
+import { download } from '../lib/book'
+import { money, number, pct, type Report } from '../lib/report'
 
 const repo = 'https://github.com/VouchForge/VouchForge.github.io'
 
 function sourceState(source?: string) {
-  if (!source || source === 'Unavailable') return 'Unavailable'
+  if (!source || source === 'Unavailable' || source === 'Wrapped SOL uses native balances')
+    return 'Unavailable'
   if (source.includes('Solana RPC') || source.includes('Solana accounts')) return 'On-chain source'
   if (source.includes('Solscan')) return 'Public historical record'
   return 'Provider-reported'
+}
+
+type Evidence = {
+  label: string
+  value: string
+  status: string
+  source?: string
+  detail?: string
 }
 
 function EvidenceRow({
@@ -26,13 +36,7 @@ function EvidenceRow({
   status,
   source,
   detail,
-}: {
-  label: string
-  value: string
-  status: string
-  source?: string
-  detail?: string
-}) {
+}: Evidence) {
   return (
     <div className="tc-evidence-row">
       <div className="tc-evidence-main">
@@ -213,24 +217,12 @@ export function TransparencyCenter({ nav }: { nav: (view: string) => void }) {
   )
 }
 
-export function TokenTransparency({
-  r,
-  b,
-  archive,
-  nav,
-  go,
-}: {
-  r: Report
-  b: Bundle
-  archive: boolean
-  nav: (view: string) => void
-  go: (tab: string) => void
-}) {
+export function evidenceBrief(r: Report, b: Bundle, archive: boolean) {
   const programSource = archive
     ? 'Solscan'
     : b.chain?.v?.program
       ? 'Solana RPC'
-      : b.holders?.v?.program
+      : b.holders?.v?.rows?.length && !b.holders.fallbackAt && b.holders.v.program
         ? 'Solana accounts'
         : b.jup?.v?.program
           ? 'Jupiter'
@@ -253,11 +245,137 @@ export function TokenTransparency({
     : r.activitySample
       ? 'Recent activity is not a ranked or complete holder list.'
       : 'A partial holder sample must not be treated as full supply coverage.'
-  const authorities = r.checks.filter((check) =>
+  const fields: Evidence[] = [
+    {
+      label: 'Mint address',
+      value: r.mint || 'Unavailable',
+      status: r.invalid ? 'Unavailable' : 'User-supplied address',
+      source: r.invalid ? 'No valid mint account confirmed' : 'Address supplied in search',
+      detail: 'Confirm the mint account independently. An address does not prove creator or project identity.',
+    },
+    {
+      label: 'Token program',
+      value: r.program,
+      status: r.program === 'Unknown' ? 'Unavailable' : sourceState(programSource),
+      source: r.program === 'Unknown' ? 'Unavailable' : programSource,
+    },
+    {
+      label: 'Token creation date',
+      value: 'Unavailable',
+      status: 'Unavailable',
+      detail: 'A verified creation timestamp is not available from this report.',
+    },
+    {
+      label: 'Supply',
+      value: r.supply == null ? 'Unavailable' : number(r.supply, false),
+      status: r.supply == null ? 'Unavailable' : sourceState(r.supplySource),
+      source: r.supplySource,
+    },
+    {
+      label: 'Creator wallet',
+      value: r.creator || 'Unavailable',
+      status: r.creator ? sourceState(r.creatorSource) : 'Unavailable',
+      source: r.creatorSource,
+      detail: 'A provider-attributed wallet is not proof of a real-world identity.',
+    },
+    {
+      label: 'Liquidity',
+      value: r.liquidity == null ? 'Unavailable' : money(r.liquidity),
+      status: r.liquidity == null ? 'Unavailable' : sourceState(r.liquiditySource),
+      source: r.liquiditySource,
+      detail: 'Reported pool liquidity does not establish that liquidity is locked or withdrawable. Curve estimates can include virtual reserves.',
+    },
+    {
+      label: 'Holder count',
+      value: r.count == null ? 'Unavailable' : number(r.count, false),
+      status: r.count == null ? 'Unavailable' : r.complete ? holderStatus : 'Provider-reported',
+      source: r.complete ? r.holderSource : r.countSource,
+      detail: r.complete
+        ? 'Count excludes identified curve inventory. Observed account balances reconcile against the recorded supply.'
+        : 'A provider count is not a verified count of people or a complete holder list.',
+    },
+    {
+      label: r.outside != null ? 'Largest observed outside curve' : 'Largest observed owner',
+      value: r.concentration == null ? 'Unavailable' : pct(r.concentration),
+      status: r.concentration == null ? 'Unavailable' : holderStatus,
+      source: r.holderSource,
+      detail: (r.outside != null
+        ? 'Share of supply outside identified Pump.fun curve inventory. '
+        : 'Share of total supply. ') +
+        holderDetail + ' Pool, exchange, and custody accounts may be included.',
+    },
+    {
+      label: 'Creator activity',
+      value: r.devMints == null ? 'Unavailable' : number(r.devMints, false) + ' reported mints',
+      status: r.devMints == null ? 'Unavailable' : archive ? 'Historical public record' : 'Provider-reported',
+      source: r.devMints == null ? undefined : archive ? 'Pump.fun launch listing' : 'Jupiter',
+      detail: 'Wallet activity is not proof that the same person or team controlled every wallet.',
+    },
+    {
+      label: 'Social accounts',
+      value: 'Unavailable',
+      status: 'Unavailable',
+      detail: 'No verified project social-account links are supplied in this report.',
+    },
+  ]
+  const authorities: Evidence[] = r.checks.filter((check) =>
     ['Mint authority', 'Freeze authority', 'Metadata changes', 'Transfer fee', 'Additional controls'].includes(
       check.label,
     ),
-  )
+  ).map((check) => {
+    const extension = ['Transfer fee', 'Additional controls'].includes(check.label)
+    const source = extension
+      ? archive ? 'Historical record' : b.chain?.v?.program ? 'Solana RPC' : 'Unavailable'
+      : check.detail.includes(' reports ') ? check.detail.split(' reports ')[0] : 'Unavailable'
+    return {
+      label: check.label,
+      value: check.value,
+      status: check.value === 'Unknown' ? 'Unavailable' : archive ? 'Historical public record' : sourceState(source),
+      source,
+      detail: check.detail,
+    }
+  })
+  return {
+    schema: 'VouchForge/evidence-brief-v1',
+    network: 'Solana mainnet',
+    mode: archive ? 'Historical launch snapshot' : 'Provider report',
+    mint: r.mint,
+    explorer: urls(r.mint).chain,
+    note: 'Not a safety guarantee. Data can be incomplete, cached, outdated or provider-reported.',
+    ...(archive
+      ? { snapshotThrough: '2026-12-30T23:26:39Z', snapshotSlot: 487976754 }
+      : {
+          mintSlot: r.slot ?? null,
+          holderSlot: r.holderSlot ?? null,
+          sources: Object.entries(labels).map(([key, name]) => {
+            const part = b[key as keyof Bundle]
+            return {
+              name,
+              status: !part ? 'Not yet requested' : part.fallbackAt ? 'Cached' : part.v?.invalid ? 'No mint' : part.v ? 'Received' : 'Unavailable',
+              lastAttempt: part?.at ?? null,
+              cachedFrom: part?.fallbackAt ?? null,
+            }
+          }),
+        }),
+    fields,
+    authorities,
+  }
+}
+
+export function TokenTransparency({
+  r,
+  b,
+  archive,
+  nav,
+  go,
+}: {
+  r: Report
+  b: Bundle
+  archive: boolean
+  nav: (view: string) => void
+  go: (tab: string) => void
+}) {
+  const brief = evidenceBrief(r, b, archive)
 
   return (
     <section className="tc-token">
@@ -272,77 +390,11 @@ export function TokenTransparency({
         Values below retain their source and coverage. Unknown or provider-reported information is not
         presented as verified, and no automated check establishes safety.
       </p>
+      {!archive && Object.values(b).some((part) => part?.fallbackAt) && (
+        <p className="tc-disclaimer">Some source data is cached after a failed refresh. Review source times before relying on this report.</p>
+      )}
       <div className="tc-token-grid">
-        <EvidenceRow
-          label="Mint address"
-          value={r.mint || 'Unavailable'}
-          status={r.invalid ? 'Unavailable' : 'User-supplied address'}
-          source={r.invalid ? 'No valid mint account confirmed' : 'Address supplied in search'}
-          detail="The address is the token mint, not proof of its creator or project identity."
-        />
-        <EvidenceRow
-          label="Token program"
-          value={r.program}
-          status={sourceState(programSource)}
-          source={programSource}
-        />
-        <EvidenceRow
-          label="Token creation date"
-          value="Unavailable"
-          status="Unavailable"
-          detail="A verified creation timestamp is not available from this report."
-        />
-        <EvidenceRow
-          label="Supply"
-          value={r.supply == null ? 'Unavailable' : number(r.supply, false)}
-          status={sourceState(r.supplySource)}
-          source={r.supplySource}
-        />
-        <EvidenceRow
-          label="Creator wallet"
-          value={r.creator ? short(r.creator, 8) : 'Unavailable'}
-          status={sourceState(r.creatorSource)}
-          source={r.creatorSource}
-          detail="A provider-attributed wallet is not proof of a real-world identity."
-        />
-        <EvidenceRow
-          label="Liquidity"
-          value={r.liquidity == null ? 'Unavailable' : money(r.liquidity)}
-          status={sourceState(r.liquiditySource)}
-          source={r.liquiditySource}
-          detail="Reported pool liquidity does not establish that liquidity is locked or withdrawable."
-        />
-        <EvidenceRow
-          label="Holder distribution"
-          value={
-            r.count == null || r.countSource === 'Unavailable'
-              ? 'Unavailable'
-              : number(r.count, false) + ' observed owners'
-          }
-          status={holderStatus}
-          source={r.holderSource}
-          detail={holderDetail}
-        />
-        <EvidenceRow
-          label="Largest observed owner"
-          value={r.concentration == null ? 'Unavailable' : pct(r.concentration)}
-          status={sourceState(r.holderSource)}
-          source={r.holderSource}
-          detail="Pool, exchange, and custody accounts may appear among the largest owners."
-        />
-        <EvidenceRow
-          label="Creator activity"
-          value={r.devMints == null ? 'Unavailable' : number(r.devMints, false) + ' reported mints'}
-          status={r.devMints == null ? 'Unavailable' : 'Provider-reported'}
-          source={r.devMints == null ? undefined : 'Jupiter'}
-          detail="Wallet activity is not proof that the same person or team controlled every wallet."
-        />
-        <EvidenceRow
-          label="Social accounts"
-          value="Unavailable"
-          status="Unavailable"
-          detail="No verified project social-account links are supplied in this report."
-        />
+        {brief.fields.map((field) => <EvidenceRow key={field.label} {...field} />)}
       </div>
       <div className="tc-authorities">
         <div className="tc-section-heading">
@@ -351,18 +403,15 @@ export function TokenTransparency({
             <h3>Authority and extension evidence</h3>
           </div>
         </div>
-        {authorities.map((check) => (
-          <EvidenceRow
-            key={check.label}
-            label={check.label}
-            value={check.value}
-            status={check.value === 'Unknown' ? 'Unavailable' : sourceState(check.detail)}
-            source={check.detail.split(' reports ')[0] || undefined}
-            detail={check.detail}
-          />
-        ))}
+        {brief.authorities.map((check) => <EvidenceRow key={check.label} {...check} />)}
       </div>
       <div className="tc-token-actions">
+        <button className="tc-button" onClick={() => download(r.mint + '_evidence.json', {
+          ...brief,
+          exportedAt: new Date().toISOString(),
+        })}>
+          Download evidence brief <ArrowUpRight size={15} />
+        </button>
         <button className="tc-button" onClick={() => go('Sources')}>
           Review all sources <ArrowUpRight size={15} />
         </button>

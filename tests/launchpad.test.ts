@@ -22,6 +22,9 @@ test('launchpad starts with a token draft and a clear devnet notice, without a s
   assert.match(html, /Live launch discovery/)
   assert.match(html, /No rankings or market figures are fabricated/)
   assert.match(html, /Transparency Center/)
+  assert.match(html, /Evidence before hype/)
+  assert.match(html, /Missing data and partial holder coverage/)
+  assert.match(html, /No automated check can guarantee a token is safe/)
   assert.match(html, /Mainnet launches are not available yet/)
   assert.doesNotMatch(html, /PactLaunch|\$PACT/i)
   assert.doesNotMatch(

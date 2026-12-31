@@ -117,9 +117,14 @@ function Review({ r, go, nav }: { r: Report; go: (s: string) => void; nav: (s: s
         {r.checks.map((x) => (
           <CheckItem key={x.label} rule={x} />
         ))}
-        <button className="textButton bottom" onClick={() => go('Checks')}>
-          Full report <ArrowRight size={15} />
-        </button>
+        <div className="actions bottom">
+          <button className="textButton" onClick={() => go('Checks')}>
+            Full report <ArrowRight size={15} />
+          </button>
+          <button className="textButton" onClick={() => go('Transparency')}>
+            Evidence brief <ArrowRight size={15} />
+          </button>
+        </div>
       </article>
       <article className="panel piece">
         <div className="piecehead">
