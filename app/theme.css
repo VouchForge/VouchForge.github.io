@@ -1,0 +1,271 @@
+:root {
+  color-scheme: dark;
+  --ink: #e7ebe8;
+  --sub: #9ca8a3;
+  --bg: #0e1112;
+  --line: #2b3334;
+  --soft: #252b2c;
+  --gold: #a7c7af;
+  --jade: #a5c8b0;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+button:hover:not(:disabled) {
+  color: #d2e5d7;
+}
+.shell {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+}
+.main,
+.stack {
+  color: var(--ink);
+}
+.mast {
+  background: #121718;
+  border-color: #293132;
+}
+.sidebar {
+  background: #090d0e;
+  border-right: 1px solid #252c2d;
+}
+.brand b,
+.sidebar [aria-current='page'] svg,
+.sidebar [aria-current='page'] {
+  color: var(--gold);
+}
+.sidebar [aria-current='page'] {
+  background: #1b2420;
+  box-shadow: inset 3px 0 var(--gold);
+}
+.sidebar nav button:hover:not(:disabled),
+.sideend > button:hover:not(:disabled) {
+  background: #1a2021;
+}
+.sidebar nav em,
+.sidebar nav small {
+  background: #222a26;
+  color: #c0d4c5;
+}
+.sideend .workspace {
+  border-color: #2b3334;
+}
+.workspace > span:first-child {
+  background: #1d2821;
+  color: #b2cfba;
+}
+.btn,
+.icon {
+  border-color: #333c3d;
+  background: #171c1d;
+  color: #dce3df;
+  box-shadow: none;
+}
+.btn:hover:not(:disabled) {
+  border-color: #526159;
+  background: #202725;
+  color: #f1f5f2;
+}
+.btn.primary {
+  border-color: #506457;
+  background: #26352b;
+  color: #e3efe6;
+}
+.btn.primary:hover:not(:disabled) {
+  background: #31443a;
+  color: #fff;
+}
+.icon:hover:not(:disabled) {
+  background: #202728;
+  color: #eef2ef;
+}
+.panel,
+.popover {
+  border-color: #2b3334;
+  background: #151a1b;
+  color: var(--ink);
+  box-shadow: 0 8px 28px #0002;
+}
+.piecehead > svg {
+  color: #a3b2aa;
+}
+.mast .search {
+  border-color: #303839;
+  background: #191f20;
+  color: #aab5b0;
+}
+.search:focus-within {
+  border-color: #7e9f88;
+  background: #171c1d;
+  box-shadow: 0 0 0 3px #9fc0a512;
+}
+.search input,
+.shell input,
+.shell select,
+.shell textarea {
+  border-color: #343d3e;
+  background-color: #111617;
+  color: #e4eae6;
+}
+.search input {
+  background: none;
+}
+.search input::placeholder,
+.shell input::placeholder,
+.shell textarea::placeholder {
+  color: #7f8c86;
+}
+.search kbd {
+  border-color: #363f40;
+  background: #202626;
+  color: #aeb9b3;
+}
+.popover button:hover:not(:disabled),
+.saved:hover:not(:disabled) {
+  background: #222a29;
+  color: #f1f4f2;
+}
+.saved {
+  border-color: #293132;
+}
+.crumb {
+  color: #a4b0aa;
+}
+.sourceclock .icon {
+  background: transparent;
+}
+.avatar {
+  background: #27342d;
+  color: #c0d6c6;
+}
+.identity h1 span {
+  background: #222a2b;
+  color: #b2bdb7;
+}
+.address .separator {
+  background: #45504b;
+}
+.segment {
+  border-color: #303839;
+  background: #1b2122;
+}
+.segment button[aria-pressed='true'] {
+  background: #303a36;
+  color: #edf2ee;
+  box-shadow: none;
+}
+.notice {
+  border-color: #514532;
+  background: #252118;
+  color: #dfc48e;
+}
+.notice svg {
+  color: #d0a95e;
+}
+.metrics {
+  border: 1px solid #2b3334;
+  border-radius: 10px;
+  background: #151a1b;
+}
+.metric {
+  border-color: #303839;
+}
+.metric > span,
+.metric > span svg {
+  color: #a8b3ad;
+}
+.tabs,
+.steps {
+  border-color: #2b3334;
+}
+.tabs button[aria-pressed='true'],
+.steps button[aria-pressed='true'] {
+  border-color: #a7c7af;
+  color: #edf2ee;
+}
+.good {
+  color: #8fd0ad;
+}
+.bad {
+  color: #f08f89;
+}
+.warn {
+  color: #e3c080;
+}
+.info {
+  color: #9abce0;
+}
+.unknown {
+  color: #a5afab;
+}
+.flag {
+  background: #232a2b;
+  color: #c5cfca;
+}
+.flag.warn {
+  background: #30291d;
+}
+.flag.bad {
+  background: #342322;
+}
+.flag.good {
+  background: #1c2c23;
+}
+.flag.info {
+  background: #202a35;
+}
+.check,
+.fact,
+.record,
+.entry {
+  border-color: #2b3334;
+}
+th {
+  background: #1c2324;
+  color: #b7c1bb;
+}
+tbody tr:hover {
+  background: #1a2122;
+}
+.recordJson {
+  border-color: #333c3d;
+  background: #171c1d;
+}
+.recordJson summary {
+  color: #e1e7e3;
+}
+.recordJson pre {
+  color: #bbc5bf;
+}
+.empty,
+.fine,
+.muted,
+footer,
+.sectionTitle p {
+  color: #9ca8a3;
+}
+.linkList a,
+.textButton,
+.main a {
+  color: #a5c8b0;
+}
+.main a:hover {
+  color: #d2e5d7;
+}
+.check summary svg:last-child {
+  color: #9aa7a0;
+}
+.proof {
+  border-color: #2b3334;
+}
+.scrim {
+  background: #0009;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar {
+    transition: none;
+  }
+}

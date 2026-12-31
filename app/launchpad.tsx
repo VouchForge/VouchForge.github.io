@@ -8,25 +8,36 @@ import {
   LockKeyhole,
   ScrollText,
   BookOpen,
+  ShieldCheck,
 } from 'lucide-react'
 import type { Draft } from '../lib/book'
 import { Coin } from './coin'
+import { valid } from '../lib/feeds'
 
 export type TokenIdentity = Pick<Draft, 'name' | 'symbol'>
+type TokenReference = { mint: string; symbol: string }
 
 export function Launchpad({
   nav,
   start,
   drafts,
+  recent,
+  saved,
+  research,
 }: {
   nav: (view: string) => void
   start: (token: TokenIdentity) => void
   drafts: Draft[]
+  recent: TokenReference[]
+  saved: TokenReference[]
+  research: (mint: string) => void
 }) {
   const [menu, toggle] = useState(false)
   const [name, setName] = useState('')
   const [symbol, setSymbol] = useState('')
   const [error, setError] = useState('')
+  const [mint, setMint] = useState('')
+  const [researchError, setResearchError] = useState('')
   const code = symbol.trim().replace(/^\$/, '')
   const ticker = code.toUpperCase()
   const validTicker = /^[a-zA-Z0-9]{2,10}$/.test(code)
@@ -137,12 +148,44 @@ export function Launchpad({
             <div className="padMark">
               <img alt="" src="./vouchforge.svg" width="42" height="42" />
             </div>
-            <div>
+            <div className="padProjectCopy">
               <h2 id="projectTitle">
                 VouchForge <span>Devnet preview</span>
               </h2>
               <p>Mainnet launches are not available yet. Draft and test your launch on Solana devnet.</p>
             </div>
+            <form
+              className="padLookup"
+              onSubmit={(event) => {
+                event.preventDefault()
+                const address = mint.trim()
+                if (!valid(address)) {
+                  setResearchError('Enter a valid Solana token mint address.')
+                  return
+                }
+                setResearchError('')
+                research(address)
+              }}
+            >
+              <label>
+                Research a token
+                <input
+                  aria-label="Solana mint to research"
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="Paste a Solana mint"
+                  value={mint}
+                  onChange={(event) => {
+                    setMint(event.target.value)
+                    setResearchError('')
+                  }}
+                />
+              </label>
+              <button type="submit">
+                Research <ArrowUpRight size={15} />
+              </button>
+              {researchError && <small role="alert">{researchError}</small>}
+            </form>
           </div>
         </section>
         <section className="padWidth padTools" aria-label="Launch tools">
@@ -167,6 +210,74 @@ export function Launchpad({
             </span>
             <ArrowUpRight />
           </button>
+          <button onClick={() => nav('Transparency Center')}>
+            <ShieldCheck />
+            <span>
+              <strong>Transparency Center</strong>Review sources and platform disclosures.
+            </span>
+            <ArrowUpRight />
+          </button>
+        </section>
+        <section className="padWidth padResearch" aria-label="Research dashboard">
+          <div className="padResearchHeading">
+            <div>
+              <span>YOUR WORKSPACE</span>
+              <h2>Continue your research</h2>
+            </div>
+            <p>Recent reports and saved mints stay in this browser workspace.</p>
+          </div>
+          <div className="padResearchGrid">
+            <article className="padResearchCard">
+              <h3>Recent reports</h3>
+              {recent.length ? (
+                recent.map((item) => (
+                  <button
+                    className="padResearchRow"
+                    key={item.mint}
+                    onClick={() => research(item.mint)}
+                  >
+                    <strong>{item.symbol || 'Solana token'}</strong>
+                    <span className="mono">
+                      {item.mint.slice(0, 6)}…{item.mint.slice(-5)}
+                    </span>
+                    <ArrowUpRight size={15} />
+                  </button>
+                ))
+              ) : (
+                <p>No recent reports are saved on this device.</p>
+              )}
+            </article>
+            <article className="padResearchCard">
+              <h3>Saved tokens</h3>
+              {saved.length ? (
+                saved.map((item) => (
+                  <button
+                    className="padResearchRow"
+                    key={item.mint}
+                    onClick={() => research(item.mint)}
+                  >
+                    <strong>{item.symbol || 'Solana token'}</strong>
+                    <span className="mono">
+                      {item.mint.slice(0, 6)}…{item.mint.slice(-5)}
+                    </span>
+                    <ArrowUpRight size={15} />
+                  </button>
+                ))
+              ) : (
+                <p>Save a token report to find it here later.</p>
+              )}
+            </article>
+            <article className="padResearchCard padFeedState">
+              <h3>Live launch discovery</h3>
+              <p>
+                Trending, new, and graduated token feeds are not connected in this deployment. No rankings
+                or market figures are fabricated.
+              </p>
+              <button onClick={() => nav('Transparency Center')}>
+                See our evidence standards <ArrowRight size={15} />
+              </button>
+            </article>
+          </div>
         </section>
       </main>
     </div>

@@ -1,6 +1,6 @@
 .pad {
   --night: #050b0e;
-  --accent: #45e8dc;
+  --accent: #a7c7af;
   min-height: 100vh;
   background: #081215;
   color: #eef9f8;
@@ -79,17 +79,10 @@
 .padHero {
   overflow: hidden;
   position: relative;
-  background: radial-gradient(ellipse at 75% 46%, #0c3032 0%, #071315 36%, #050b0e 75%);
+  background: #080d0f;
 }
 .padHero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(#ffffff09 1px, transparent 1px), linear-gradient(90deg, #ffffff09 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 44% 78% at 75% 46%, black, transparent);
+  content: none;
 }
 .padGrid {
   display: grid;
@@ -188,9 +181,9 @@
   pointer-events: none;
 }
 .padProject {
-  background: #0c1a1d;
-  border-top: 1px solid #2bded224;
-  border-bottom: 1px solid #2bded224;
+  background: #101618;
+  border-top: 1px solid #303a36;
+  border-bottom: 1px solid #303a36;
 }
 .padProjectInner {
   gap: 22px;
@@ -285,7 +278,7 @@
   letter-spacing: -0.02em;
 }
 .padTools button svg:first-child {
-  color: #45e8dc;
+  color: var(--accent);
   width: 21px;
 }
 .padTools button svg:last-child {
@@ -294,6 +287,144 @@
 }
 .padTools button:hover:not(:disabled) strong {
   text-decoration: underline;
+}
+.padProjectCopy {
+  min-width: 200px;
+}
+.padLookup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+  width: min(390px, 42%);
+  margin-left: auto;
+}
+.padLookup label {
+  display: grid;
+  gap: 6px;
+  color: #aab9b7;
+  font-size: 11px;
+}
+.padLookup input {
+  width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid #364244;
+  border-radius: 7px;
+  background: #101719;
+  color: #edf5f2;
+}
+.padLookup input::placeholder {
+  color: #82918f;
+}
+.padLookup input:focus {
+  border-color: #83a993;
+  outline: 1px solid #83a993;
+}
+.padLookup button {
+  height: 40px;
+  padding: 0 11px;
+  border: 1px solid #526257;
+  border-radius: 7px;
+  color: #d8e7dd;
+  background: #1b2820;
+}
+.padLookup button:hover:not(:disabled) {
+  color: #fff;
+  background: #26362b;
+}
+.padLookup [role='alert'] {
+  grid-column: 1/-1;
+  color: #ffbc9e;
+  font-size: 11px;
+}
+.padResearch {
+  display: grid;
+  gap: 17px;
+  padding: 0 0 52px;
+}
+.padResearchHeading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px;
+}
+.padResearchHeading > div > span {
+  color: #8a9d95;
+  font: 10px DM, monospace;
+  letter-spacing: 0.14em;
+}
+.padResearchHeading h2 {
+  margin-top: 5px;
+  color: #f1f5f2;
+  font-size: 23px;
+}
+.padResearchHeading p {
+  color: #98a7a3;
+  font-size: 12px;
+}
+.padResearchGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+}
+.padResearchCard {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 150px;
+  padding: 15px;
+  border: 1px solid #293537;
+  border-radius: 9px;
+  background: #0e1719;
+}
+.padResearchCard h3 {
+  margin-bottom: 3px;
+  color: #e5ece8;
+  font: 600 12px Inter, sans-serif;
+  letter-spacing: 0;
+}
+.padResearchCard > p {
+  color: #97a7a2;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.padResearchRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  justify-content: start;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  color: #dce5e0;
+  text-align: left;
+}
+.padResearchRow strong {
+  font-size: 12px;
+}
+.padResearchRow .mono {
+  overflow: hidden;
+  color: #8fa09b;
+  font-size: 10px;
+  text-overflow: ellipsis;
+}
+.padResearchRow > svg,
+.padFeedState > button {
+  color: #a9c2b0;
+}
+.padResearchRow:hover:not(:disabled) {
+  color: #fff;
+}
+.padFeedState {
+  border-style: dashed;
+}
+.padFeedState > button {
+  justify-content: flex-start;
+  margin-top: auto;
+  font-size: 11px;
+}
+.padFeedState > button:hover:not(:disabled) {
+  color: #e5f1e8;
 }
 @media (max-width: 1000px) {
   .padWidth {
@@ -314,6 +445,9 @@
   }
   .padProjectInner {
     gap: 15px;
+  }
+  .padLookup {
+    width: min(360px, 44%);
   }
 }
 @media (max-width: 830px) {
@@ -354,6 +488,11 @@
     display: grid;
     grid-template-columns: auto 1fr;
     align-items: start;
+  }
+  .padLookup {
+    grid-column: 1/-1;
+    width: 100%;
+    margin: 6px 0 0;
   }
   .padLinks {
     grid-column: 2;
@@ -427,6 +566,20 @@
     padding: 27px 0;
     gap: 14px;
   }
+  .padProjectCopy {
+    min-width: 0;
+  }
+  .padProject h2 {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .padProject h2 span {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .padLookup {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
   .padMark {
     width: 46px;
     height: 46px;
@@ -455,6 +608,22 @@
   }
   .padTools {
     padding: 29px 0;
+  }
+  .padResearch {
+    padding-bottom: 34px;
+  }
+  .padResearchHeading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .padResearchHeading h2 {
+    font-size: 21px;
+  }
+  .padResearchGrid {
+    grid-template-columns: 1fr;
+  }
+  .padResearchCard {
+    min-height: 0;
   }
 }
 @media (max-width: 420px) {

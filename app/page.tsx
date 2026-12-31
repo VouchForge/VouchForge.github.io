@@ -49,6 +49,7 @@ import { Studio, Profile, Promises, Locks } from './studio'
 import { Receipts } from './receipts'
 import { PactDisclosures } from './pact'
 import { Launchpad, type TokenIdentity } from './launchpad'
+import { TokenTransparency, TransparencyCenter } from './transparency'
 
 const menus = [
   {
@@ -67,6 +68,7 @@ const menus = [
       ['PactCheck', ScanLine],
       ['PactScore', UserRoundCheck],
       ['PactWatch', Radio],
+      ['Transparency Center', ShieldCheck],
     ],
   },
   {
@@ -80,6 +82,7 @@ const menus = [
 const descriptions: Record<string, string> = {
   PactWatch: 'Wallet monitoring and changes in token balances',
   PactScore: 'Creator track record and supporting evidence',
+  'Transparency Center': 'Platform disclosures, data sources, and public evidence.',
   'Launch studio': 'Prepare a disclosure and test a fixed-supply mint.',
   PactLock: 'Model releases and test an immutable vesting schedule.',
   Commitments: 'A versioned record of claims, updates and supporting documents.',
@@ -245,6 +248,7 @@ const paths = new Map([
   ['guide', 'Guide'],
   ['workspace', 'Profile'],
   ['research', 'Overview'],
+  ['transparency', 'Transparency Center'],
 ])
 
 export function entryView(search: string) {
@@ -470,6 +474,9 @@ export default function Page() {
       <Launchpad
         nav={nav}
         drafts={book.drafts}
+        recent={book.recent.slice(0, 3).map(({ mint, symbol }) => ({ mint, symbol }))}
+        saved={book.stars.slice(0, 3).map(({ mint, symbol }) => ({ mint, symbol }))}
+        research={openMint}
         start={(token) => {
           setLaunchSeed(token)
           nav('Launch studio')
@@ -849,6 +856,7 @@ export default function Page() {
                       'Creator',
                       'Markets',
                       ...(m === PACT ? ['Disclosures', 'Ledger'] : []),
+                      'Transparency',
                       'Sources',
                     ].map((t) => (
                       <button
@@ -867,6 +875,8 @@ export default function Page() {
                     <PactDisclosures mint={m} b={b} archive={archive} go={go} />
                   ) : tab === 'Ledger' ? (
                     <Ledger />
+                  ) : tab === 'Transparency' ? (
+                    <TokenTransparency r={r} b={b} archive={archive} nav={nav} go={go} />
                   ) : (
                     <Panels {...props} tab={tab} go={go} />
                   )}
@@ -875,19 +885,23 @@ export default function Page() {
             </>
           ) : (
             <>
-              <div className="sectionTitle">
-                <h1>{view}</h1>
-                <p>{descriptions[view]}</p>
-                {['PactScore', 'PactWatch'].includes(view) && (
-                  <button className="btn" onClick={() => nav('Overview')}>
-                    <Avatar mint={m} symbol={r.symbol} />
-                    {r.symbol || short(m)}
-                    {archive ? ' · Archive' : ''}
-                    <ArrowUpRight size={14} />
-                  </button>
-                )}
-              </div>
-              {!ready ? (
+              {view !== 'Transparency Center' && (
+                <div className="sectionTitle">
+                  <h1>{view}</h1>
+                  <p>{descriptions[view]}</p>
+                  {['PactScore', 'PactWatch'].includes(view) && (
+                    <button className="btn" onClick={() => nav('Overview')}>
+                      <Avatar mint={m} symbol={r.symbol} />
+                      {r.symbol || short(m)}
+                      {archive ? ' · Archive' : ''}
+                      <ArrowUpRight size={14} />
+                    </button>
+                  )}
+                </div>
+              )}
+              {view === 'Transparency Center' ? (
+                <TransparencyCenter nav={nav} />
+              ) : !ready ? (
                 <p>Opening workspace…</p>
               ) : view === 'PactWatch' ? (
                 <Watch {...props} />
