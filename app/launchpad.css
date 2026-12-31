@@ -16,7 +16,7 @@
 }
 .padHeader {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   border-bottom: 1px solid #ffffff16;
 }
 .padBar,
@@ -333,6 +333,7 @@
     left: 0;
     top: 100%;
     background: #0b1d1f;
+    border-bottom: 1px solid #45e8dc66;
     width: 100%;
     height: auto;
     gap: 0;
@@ -342,6 +343,7 @@
     height: 49px;
     padding-left: 5%;
     border-bottom: 1px solid #ffffff18;
+    color: #eef9f8;
     justify-content: flex-start;
   }
   .padBar nav a[aria-current] {
