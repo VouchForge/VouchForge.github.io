@@ -1,6 +1,6 @@
 import { labels, provider, type Part, type Feed, type Bundle } from './feeds'
 export const feeds = Object.keys(labels) as Feed[]
-async function request(m: string, key: Feed): Promise<Part> {
+async function request(m: string, key: Feed, hints?: Promise<Part>): Promise<Part> {
   let res: Part = { error: 'Connection unavailable', at: Date.now() }
   try {
     if (document.documentElement.dataset.portable) throw Error('local')
@@ -15,7 +15,7 @@ async function request(m: string, key: Feed): Promise<Part> {
   } catch {}
   if (res.v || res.error === 'Not indexed' || res.error === 'No base-token pair') return res
   // Direct calls are useful on networks where the shared server is rate-limited.
-  const fallback = await provider(key, m)
+  const fallback = await provider(key, m, hints)
   return fallback.v
     ? { ...fallback, via: 'Direct' }
     : {
@@ -40,10 +40,13 @@ export function keepEvidence(m: string, key: Feed, p: Part): Part {
 }
 export async function scan(m: string, step: (x: Bundle) => void) {
   const bundle: Bundle = {}
+  // Share the current, uncached report with account discovery without blocking the other feeds.
+  const rug = request(m, 'rug').catch((): Part => ({ error: 'Connection failed', at: Date.now() }))
   await Promise.all(
     feeds.map(async (key) => {
       try {
-        bundle[key] = keepEvidence(m, key, await request(m, key))
+        const part = key === 'rug' ? await rug : await request(m, key, key === 'holders' ? rug : undefined)
+        bundle[key] = keepEvidence(m, key, part)
       } catch {
         bundle[key] = { error: 'Connection failed', at: Date.now() }
       }

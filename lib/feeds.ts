@@ -81,7 +81,7 @@ async function json(url: string, timeout: number, body?: any) {
     clearTimeout(timer)
   }
 }
-async function rpc(host: string, method: string, params: any[], ms = 2850) {
+async function rpc(host: string, method: string, params: any[], ms = 5000) {
   const j = await json(host, ms, { jsonrpc: '2.0', id: 1, method, params })
   if (!j?.result || j.error) throw Error(j?.error?.code === 429 ? 'Rate limited' : 'RPC unavailable')
   return j.result
@@ -124,55 +124,180 @@ export function parseMint(r: any) {
 }
 async function mint(m: string) {
   try {
-    return parseMint(await rpc(rpc1, 'getAccountInfo', [m, params], 2550))
+    return parseMint(await rpc(publicNode, 'getAccountInfo', [m, params], 5000))
   } catch {
-    return parseMint(await rpc('https://solana-rpc.publicnode.com', 'getAccountInfo', [m, params], 2700))
+    return parseMint(await rpc(rpc1, 'getAccountInfo', [m, params], 4500))
   }
 }
-async function largest(m: string) {
-  const a = await rpc(rpc2, 'getTokenLargestAccounts', [m, { commitment: 'finalized' }], 3200)
-  const addresses = list(a.value)
-    .filter((x) => valid(x?.address) && Number(x.amount) > 0)
-    .slice(0, 20)
-    .map((x) => x.address)
-  if (!addresses.length) throw Error('No funded accounts returned')
-  const b = await rpc(
-    rpc2,
-    'getMultipleAccounts',
-    [addresses, { ...params, minContextSlot: a.context.slot }],
-    2550,
+const publicNode = 'https://solana-rpc.publicnode.com'
+const slotOK = (n: any) => Number.isSafeInteger(n) && n > 0
+const atomic = (v: unknown): v is string =>
+  typeof v === 'string' && /^(0|[1-9]\d{0,19})$/.test(v) && BigInt(v) <= 18446744073709551615n
+type Discovery = 'largest' | 'rug' | 'activity'
+
+// Discovery contributes addresses only. Re-read the mint and token accounts together
+// so that every balance, owner and the denominator come from one finalized bank.
+export function holderSnapshot(m: string, addresses: string[], b: any, discovery: Discovery, minSlot = 0) {
+  const slot = b?.context?.slot,
+    values = list(b?.value)
+  if (
+    !slotOK(slot) ||
+    slot < minSlot ||
+    values.length !== addresses.length + 1 ||
+    new Set(addresses).size !== addresses.length ||
+    addresses.some((k) => !valid(k) || k === m)
   )
-  const rows = list(b.value)
-    .map((v, k) => {
-      const p = v?.data?.parsed?.info,
-        t = p?.tokenAmount
-      return p?.mint === m && valid(p.owner) && t && /^\d+$/.test(t.amount) && Number(t.amount) > 0
-        ? {
-            address: addresses[k],
-            owner: p.owner,
-            raw: String(t.amount),
-            amount: Number(t.amount) / 10 ** t.decimals,
-          }
-        : null
-    })
-    .filter(Boolean) as Data[]
-  if (!rows.length) throw Error('Owners unavailable')
-  // Identify a Pump curve from its owner program, never from a token name or suffix.
-  const owners = rows.map((x) => x.owner)
-  let programs: any[] = []
-  try {
-    programs = (
-      await rpc(
-        rpc2,
-        'getMultipleAccounts',
-        [owners, { encoding: 'base64', dataSlice: { offset: 0, length: 0 }, commitment: 'finalized' }],
-        1800,
-      )
-    ).value
-  } catch {}
+    throw Error('Inconsistent account snapshot')
+  const root = values[0],
+    parsed = root?.data?.parsed,
+    info = parsed?.info
+  if (
+    ![program, newer].includes(root?.owner) ||
+    root.executable !== false ||
+    parsed?.type !== 'mint' ||
+    info?.isInitialized !== true ||
+    !atomic(info.supply) ||
+    !Number.isInteger(info.decimals) ||
+    info.decimals < 0 ||
+    info.decimals > 255
+  )
+    throw Error('Invalid mint snapshot')
+  const rows: Data[] = []
+  let total = 0n
+  for (const [i, address] of addresses.entries()) {
+    const account = values[i + 1]
+    if (account === null) continue // closed since discovery
+    const p = account?.data?.parsed,
+      a = p?.info,
+      t = a?.tokenAmount
+    if (
+      account?.owner !== root.owner ||
+      account.executable !== false ||
+      p?.type !== 'account' ||
+      !['initialized', 'frozen'].includes(a?.state) ||
+      a.mint !== m ||
+      !valid(a.owner) ||
+      t?.decimals !== info.decimals ||
+      !atomic(t.amount)
+    )
+      throw Error('Invalid token account snapshot')
+    if (t.amount === '0') continue
+    total += BigInt(t.amount)
+    rows.push({ address, owner: a.owner, raw: t.amount, amount: Number(t.amount) / 10 ** info.decimals })
+  }
+  if (!rows.length) throw Error('No funded accounts returned')
+  if (total > BigInt(info.supply) && m !== 'So11111111111111111111111111111111111111112')
+    throw Error('Accounts exceed mint supply')
   return {
-    rows: rows.map((x, i) => ({ ...x, curve: programs?.[i]?.owner === pumpId })),
-    slot: b.context?.slot,
+    rows,
+    slot,
+    discovery,
+    raw: info.supply,
+    supply: Number(info.supply) / 10 ** info.decimals,
+    decimals: info.decimals,
+    program: root.owner,
+  }
+}
+
+async function readBalances(m: string, keys: string[], discovery: Discovery, minSlot = 0) {
+  const addresses = [...new Set(keys.filter((k) => valid(k) && k !== m))].slice(0, 20)
+  if (!addresses.length) throw Error('No account addresses')
+  const opts = minSlot ? { ...params, minContextSlot: minSlot } : params
+  // PublicNode allows ten accounts including the mint. Never join snapshots across slots.
+  async function read(host: string, slice: string[]) {
+    const b = await rpc(host, 'getMultipleAccounts', [[m, ...slice], opts], 5500)
+    return holderSnapshot(m, slice, b, discovery, minSlot)
+  }
+  const first = addresses.length <= 9 ? publicNode : rpc1
+  const second = first === publicNode ? rpc1 : publicNode
+  let host = first
+  const snapshot = await read(first, addresses).catch(() => {
+    host = second
+    return read(second, addresses.slice(0, second === publicNode ? 9 : 20))
+  })
+  // Only a program-owned account can establish a Pump curve here.
+  const owners = [...new Set(snapshot.rows.map((x) => x.owner))]
+  try {
+    const b = await rpc(
+      host,
+      'getMultipleAccounts',
+      [
+        owners,
+        {
+          encoding: 'base64',
+          dataSlice: { offset: 0, length: 0 },
+          commitment: 'finalized',
+          minContextSlot: snapshot.slot,
+        },
+      ],
+      1800,
+    )
+    if (slotOK(b.context?.slot) && b.context.slot >= snapshot.slot && b.value?.length === owners.length)
+      for (const x of snapshot.rows) x.curve = b.value[owners.indexOf(x.owner)]?.owner === pumpId
+  } catch {} // optional classification, never a substitute for reading balances
+  return snapshot
+}
+
+// A busy mint may have no public holder index. A recent transaction can locate
+// funded token accounts but cannot rank them. Verify its addresses again above.
+async function activity(m: string) {
+  const signatures = await rpc(publicNode, 'getSignaturesForAddress', [
+    m,
+    { limit: 15, commitment: 'finalized' },
+  ])
+  const candidates = list(signatures)
+    .filter(
+      (x) =>
+        x?.err === null &&
+        slotOK(x.slot) &&
+        typeof x.signature === 'string' &&
+        /^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(x.signature),
+    )
+    .slice(0, 2)
+  for (const x of candidates) {
+    try {
+      const tx = await rpc(publicNode, 'getTransaction', [
+        x.signature,
+        { ...params, maxSupportedTransactionVersion: 1 },
+      ])
+      if (tx?.meta?.err !== null || tx.slot !== x.slot || tx.transaction?.signatures?.[0] !== x.signature)
+        continue
+      const keys = list(tx.transaction.message?.accountKeys)
+      const addresses = list(tx.meta.postTokenBalances)
+        .filter(
+          (t) =>
+            t?.mint === m &&
+            Number.isInteger(t.accountIndex) &&
+            atomic(t.uiTokenAmount?.amount) &&
+            t.uiTokenAmount.amount !== '0',
+        )
+        .map((t) => keys[t.accountIndex]?.pubkey)
+        .filter(valid)
+      if (addresses.length) return await readBalances(m, addresses.slice(0, 9), 'activity', x.slot)
+    } catch {}
+  }
+  throw Error('No verified account sample')
+}
+async function largest(m: string, hints?: Promise<Part>) {
+  try {
+    const a = await rpc(rpc2, 'getTokenLargestAccounts', [m, { commitment: 'finalized' }], 2300)
+    if (!slotOK(a.context?.slot)) throw Error('Missing account slot')
+    return await readBalances(
+      m,
+      list(a.value).map((x) => x?.address),
+      'largest',
+      a.context.slot,
+    )
+  } catch (error) {
+    if (!hints) throw error
+    const p = await hints
+    const addresses =
+      p.fallbackAt || p.error
+        ? []
+        : list(p.v?.rows)
+            .map((x) => x?.address)
+            .filter(valid)
+    return addresses.length ? readBalances(m, addresses, 'rug') : activity(m)
   }
 }
 const periods = ['5m', '1h', '6h', '24h']
@@ -267,6 +392,7 @@ function rug(v: any, m: string) {
     s = num(t.supply)
   const known = v.knownAccounts || {}
   return {
+    riskCount: list(v.risks).length,
     risksAvailable: Array.isArray(v.risks),
     launches: launchesFromReport(v, v.creator, m),
     name: str(mk.name),
@@ -351,13 +477,13 @@ function gecko(v: any, m: string) {
     pairs: p.slice(0, 12),
   }
 }
-export async function provider(key: Feed, m: string): Promise<Part> {
+export async function provider(key: Feed, m: string, hints?: Promise<Part>): Promise<Part> {
   if (!valid(m) || !Object.hasOwn(labels, key)) return { error: 'Invalid request', at: Date.now() }
   try {
     let v
     if (key === 'chain') v = await mint(m)
-    else if (key === 'holders') v = await largest(m)
-    else v = { dex, jup, gecko, rug }[key](await json(urls(m)[key], key === 'rug' ? 5200 : 4050), m)
+    else if (key === 'holders') v = await largest(m, hints)
+    else v = { dex, jup, gecko, rug }[key](await json(urls(m)[key], key === 'rug' ? 7800 : 6500), m)
     return { at: Date.now(), v }
   } catch (e: any) {
     return { at: Date.now(), error: e?.message || 'Unavailable' }
