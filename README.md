@@ -29,6 +29,11 @@ From Launchpad, enter a name and ticker or start with a blank draft. Save in Lau
 | Commitments | Append dated self-reports, disputes and linked evidence, export exact record, sign a digest for a devnet mint | A memo proves the signer made a statement. It does not authenticate a project's team or prove delivery. |
 | PactLock | Calculate installments, fund a Streamflow V2 devnet stream, look it up by ID and claim from a second wallet | A preview has no funds. Funding is irreversible. Recipients can withdraw vested tokens and the protocol may settle at completion. |
 
+PactLock → Claim tokens can inspect supported VouchForge Streamflow devnet streams without connecting a
+wallet. The custody evidence shows the stream, mint, participants, finalized slot, amounts and unlock
+dates. Remaining principal includes any tokens available to claim; it is not the same as unvested tokens.
+An unsupported or unavailable stream does not prove that no lock exists. This does not verify mainnet locks.
+
 ### Review the PACT test case
 
 1. Select **Token report** on Launchpad. Switch between Live report and Launch snapshot. The snapshot ends at Solana slot 487976754 on December 30, 2026 at 23:26:39 UTC. See PactCheck → Ledger for the 19 explorer links. The launch price and market cap are separate listing observations. The USD chart approximates per-swap execution price from rounded dollar values.

@@ -770,6 +770,41 @@ function Timing({ first, end }: { first: string; end: string }) {
     </>
   )
 }
+export function DevnetStreamEvidence({ info }: { info: StreamView }) {
+  return (
+    <section aria-labelledby="stream-evidence-title">
+      <h3 id="stream-evidence-title">Devnet custody evidence</h3>
+      <p className="fine">
+        Finalized Streamflow account and escrow checks at slot {info.slot}. This is a devnet test, not
+        evidence of a mainnet lock. Remaining principal includes tokens already available to claim.
+      </p>
+      <Address title="Stream" value={info.stream} />
+      <Address title="Mint" value={info.mint} />
+      <Address title="Sender" value={info.sender} />
+      <Address title="Beneficiary" value={info.recipient} />
+      <div className="fact">
+        <span>Original principal</span>
+        <b>{info.total}</b>
+      </div>
+      <div className="fact">
+        <span>Claimed</span>
+        <b>{info.withdrawn}</b>
+      </div>
+      <div className="fact">
+        <span>Remaining principal</span>
+        <b>{info.remaining}</b>
+      </div>
+      <div className="fact">
+        <span>Available to claim</span>
+        <b>{info.available}</b>
+      </div>
+      <Timing first={info.first} end={info.end} />
+      <Link href={'https://explorer.solana.com/address/' + info.stream + '?cluster=devnet'}>
+        Stream account on Solana Explorer
+      </Link>
+    </section>
+  )
+}
 function Claim(props: Props) {
   const [id, write] = useState(''),
     [amount, setAmount] = useState(''),
@@ -803,7 +838,8 @@ function Claim(props: Props) {
           </div>
           <p className="fine">
             Use the stream address from a VouchForge funding receipt. You can check custody and unlocks
-            without a wallet.
+            without a wallet. Only supported devnet streams can be checked; a failed check does not
+            establish that a lock does not exist.
           </p>
           <form
             onSubmit={(e) => {
@@ -837,9 +873,7 @@ function Claim(props: Props) {
           )}
           {info && (
             <>
-              <Address title="Beneficiary" value={info.recipient} />
-              <Address title="Mint" value={info.mint} />
-              <Address title="Sender" value={info.sender} />
+              <DevnetStreamEvidence info={info} />
               {info.available !== '0' && (
                 <Field title="Tokens to claim" value={amount} onChange={setAmount} />
               )}
@@ -884,22 +918,6 @@ function Claim(props: Props) {
             <>
               <h2>{info.available}</h2>
               <p className="fine">Tokens available at finalized slot {info.slot}</p>
-              <div className="fact">
-                <span>Original principal</span>
-                <b>{info.total}</b>
-              </div>
-              <div className="fact">
-                <span>Claimed</span>
-                <b>{info.withdrawn}</b>
-              </div>
-              <div className="fact">
-                <span>Remaining</span>
-                <b>{info.remaining}</b>
-              </div>
-              <Timing first={info.first} end={info.end} />
-              <Link href={'https://explorer.solana.com/address/' + stream + '?cluster=devnet'}>
-                Stream account
-              </Link>
             </>
           ) : (
             <p className="fine">

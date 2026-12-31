@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import Page, { entryView } from '../app/page'
-import { LaunchPreview, studioDraft } from '../app/studio'
+import { DevnetStreamEvidence, LaunchPreview, studioDraft } from '../app/studio'
 import { initial } from '../lib/book'
 import { PACT, USDC } from '../lib/feeds'
 
@@ -80,4 +80,19 @@ test('launch preview distinguishes declared allocations from enforced token beha
   assert.match(html, /full supply goes to the signer/)
   assert.match(html, /No verified platform fee schedule/)
   assert.match(html, /costs are shown after a/)
+})
+
+test('devnet custody evidence distinguishes remaining principal from claimable tokens', () => {
+  const info = {
+    mint: USDC, recipient: USDC, sender: USDC, stream: PACT, decimals: 6,
+    total: '100', withdrawn: '20', remaining: '80', available: '30', closed: false,
+    first: '2027-01-02T00:00:00.000Z', end: '2028-01-02T00:00:00.000Z', slot: 123,
+  }
+  const html = renderToStaticMarkup(createElement(DevnetStreamEvidence, { info }))
+  assert.match(html, /slot 123/)
+  assert.match(html, /not.*evidence of a mainnet lock/s)
+  assert.match(html, /Remaining principal includes tokens already available to claim/)
+  assert.match(html, /Remaining principal.*80/s)
+  assert.match(html, /Available to claim.*30/s)
+  assert.match(html, new RegExp('address/' + PACT + '\\?cluster=devnet'))
 })
