@@ -1,0 +1,190 @@
+// Independently reconciled launch activity. Never mix these figures into live totals.
+export const trades = [
+  {
+    slot: 487938857,
+    k: 'C',
+    qty: 3320631.052082,
+    usd: 5.54,
+    tx: '3hYwAXj3NQ4zdUL667CncHg8FpYrUwJ4rD9e2hU3Y7DDxTffiHpKFQKsVQdgHysfvTiW53ezPc1xLTWfwasAgM1G',
+  },
+  {
+    slot: 487938859,
+    k: 'B',
+    qty: 24335422.796585,
+    usd: 41.68,
+    tx: '3dH3qZ59MuXdk5AF9cmQaSTUnh2tU4FqkxmX87n2xEjPqaryAL7hMTUo15yCPiLUQBNDdKH2ZHUhqd5k97Sc2C1C',
+  },
+  {
+    slot: 487938986,
+    k: 'A',
+    qty: 7239059.026632,
+    usd: 12.78,
+    tx: 'aoMJjfCp5uXwxZY25V8ohNNR8PGXvDUEcghmf7yEEjAbiay28WHbq1bppxgyKwPPkDPsJ2RVXoEGo13K12FDeeS',
+  },
+  {
+    slot: 487939015,
+    k: 'A',
+    qty: 5357433.269218,
+    usd: 9.58,
+    tx: '591hNNJgkaEhfmsBJBaUTBvhudKBb599mvzAAJzgtDuenJknhUiX4pUa51s8z3cTXyRp7JELtRYYqyujyHQ2c2JW',
+  },
+  {
+    slot: 487939035,
+    k: 'A',
+    qty: 3981772.559705,
+    usd: 7.18,
+    tx: '4VzmCdGuGxUpuL3Si68ha8xJo5nZsdE7uUBc1wNGE6rXrojdBQDTT3JraXkqv3DNWcidRZ1iSUoLArYUC4rNjXA3',
+  },
+  {
+    slot: 487939048,
+    k: 'C',
+    qty: 1234028.775926,
+    usd: 2.23,
+    tx: '232YpbQkuVJtYKwrNYqjgHoE3rbUa13t2DUQx97dX2yy1sfvPf68xHnzor9VoKUSWfZeo2Qe7hkvSgp8Zp5c8QFU',
+  },
+  {
+    slot: 487939114,
+    k: 'A',
+    qty: 2958984.341647,
+    usd: 5.38,
+    tx: '23Dv3WiAK2y1NpLyKwruGQZ8bPqAzpaqrq2w9dRLT3fFndj267w9yKkvnAmTtMfhVA8Sv7qpLfTzwu1J7yGge3KL',
+  },
+  {
+    slot: 487939512,
+    k: 'A',
+    qty: 2207926.911505,
+    usd: 4.04,
+    tx: '347NLiMzMUN2BLTjvBPfwTbeupmyPFZDJYqwBepReLm6VTEKzs3a1MS27MpLwU8hbkbEfUi6cSSh5285KJWpaQL9',
+  },
+  {
+    slot: 487939961,
+    k: 'A',
+    qty: 1649559.19713,
+    usd: 3.03,
+    tx: '4WTj1P3Sqcfo9NV3Uj45hPYNcAk2nyTkM13Mwsk4TwYcDnrpibaTvuSevymYdFYfXsjhX3HWbmLFgi17Z29GZn7j',
+  },
+  {
+    slot: 487940303,
+    k: 'C',
+    qty: 626968.186965,
+    usd: 1.15,
+    tx: '4La38ZZLhfGUTx2qCS6hNHyNUGoGrhGJX1x4gaq1LiFfL85jn4syohi2oQr6hErU1riqBEqg1HtPM7sRYKjwGgRX',
+  },
+  {
+    slot: 487941081,
+    k: 'B',
+    qty: -24335422.796585,
+    usd: 42.73,
+    tx: '51SKYDSBvEarPtfG3X1gok7NGLkEkzUGgokHFLXxbGtJqTZip18cbUSsJLKnB1qDe43Qkowv2mnYGbFavhXtVxLk',
+  },
+  {
+    slot: 487953086,
+    k: 'C',
+    qty: 2791657.761104,
+    usd: 4.98,
+    tx: '3JkTqzvtVbqLgzuoi3mYuKe9YJKNpBKGEzPZJJY3Di6BxvzHXwGR6UmmN6zL3HQEL4YSWTWyjH2gskVvg73BH1H6',
+  },
+  {
+    slot: 487956064,
+    k: 'C',
+    qty: 2717214.202516,
+    usd: 4.9,
+    tx: '2ahM7jAqQMS6ASsv5VAcx1ZEr4dABLYimHyMTP9MHForMfQ6Fjkfbf6e2MhEtqCF66118TEJdisQKsbq5EVEkYQg',
+  },
+  {
+    slot: 487958324,
+    k: 'D',
+    qty: 6649535.37992,
+    usd: 12.13,
+    tx: 'fUQHUeyLqnQiM6ojEMixbna4j8F2KFZb3yUTBCe2WJshvKksCTFbetotfZ4htuhjEEMq7kaQ4LoM96NA7euzwAU',
+  },
+  {
+    slot: 487958875,
+    k: 'E',
+    qty: 541846.663826,
+    usd: 1.03,
+    tx: '2sthPhEMatgGSTqcNBnkmFTqKt5ks65qydR5yGV1iXosELpHtWBremqXfPazAwQLhJ4KeSxw9K5W7tspjmtgNNR7',
+  },
+  {
+    slot: 487959010,
+    k: 'E',
+    qty: -541846.663826,
+    usd: 0.9717,
+    tx: '2AkhKSSGxALD88Y6cy8Gbfx6CukYZ7kuGtv58uZrDhZvMfT1aFULTJZAEka5dRjygwTsnzUiPr5t3b3TAXPEm9o7',
+  },
+  {
+    slot: 487971481,
+    k: 'C',
+    qty: 297995.511607,
+    usd: 0.5462,
+    tx: '2kF5vhy83PZX6QPzovSQuVqi7tZeNLZG3B3bDBG8MTXaMQBsyRZRqzy1VBviTaeVV3QLsCb62wAQiENyhYty13WL',
+  },
+  {
+    slot: 487972244,
+    k: 'C',
+    qty: 2617405.098417,
+    usd: 4.82,
+    tx: '5Q68tpPDc4tcm5JpAm9wdV2AJ1z9Y4Vs6fT5UsYQ2Nfhs7fdAk5iJE1kX9LDMFemdG5qBeXicEVzkeMp32DYiqhb',
+  },
+  {
+    slot: 487976754,
+    k: 'C',
+    qty: 2612772.391289,
+    usd: 4.83,
+    tx: 'U1jJTthoVz1TCGRiMC7yr4WKu3ufgDJv1eNWcZqVAobW6e7zKiiFH84CFGBY4D8DvsZGB4Xzbfj6Ytv1VtBjA8R',
+  },
+]
+export const owners: Record<string, string> = {
+  A: 'GLa1Nq7tyf48Yq5iUSfQsg6jp4cmZvj957iLkj6mUWrG',
+  B: 'FnBsg7KHGyve3Mh8mFEmc2eh2VGRNAXwMF3tMoNdHTtA',
+  C: 'AN98TMzUAaBZMPfT4cb4B8n4gpD8xpKkRHTERJRS8KPK',
+  D: 'DDcQoXuVB8KUCNPG1zMzGmQmea24Aq7bbimQvCvugUMb',
+  E: '3vqwszoi1wL6wWQ4h5sMt4Yvc4Mtd3YDsF3CtHaJgto5',
+}
+export const curve = 'JAoYJT8oyEvLbDZhLMHxM5NAS5x1m6xPftL2338jmQ74'
+const rows = [
+  { owner: curve, amount: 953737056.334337, curve: true },
+  ...['A', 'C', 'D'].map((k) => ({
+    owner: owners[k],
+    amount: trades.filter((t) => t.k === k).reduce((s, t) => s + t.qty, 0),
+    curve: false,
+  })),
+]
+export const cutoff = Date.parse('2026-12-30T23:26:39Z')
+export const baseline = {
+  chain: {
+    at: cutoff,
+    v: {
+      program: 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',
+      mintOff: true,
+      freezeOff: true,
+      updateOff: true,
+      extensions: ['metadataPointer', 'tokenMetadata'],
+      supply: 1000000000,
+      decimals: 6,
+      name: 'Pact Launch',
+      symbol: '$PACT',
+    },
+  },
+  holders: { at: cutoff, v: { rows } },
+  jup: {
+    at: cutoff,
+    v: {
+      count: 3,
+      creator: owners.C,
+      price: 0.000001832,
+      cap: 1832,
+      devMints: 39,
+      stats: {
+        '24h': {
+          buys: 17,
+          sells: 2,
+          buyVolume: 125.8262,
+          sellVolume: 43.7017,
+          traders: 5,
+          volume: 169.5279,
+        },
+      },
+    },
+  },
+}
