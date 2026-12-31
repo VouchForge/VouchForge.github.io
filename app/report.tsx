@@ -152,14 +152,12 @@ function Empty({ children }: { children: React.ReactNode }) {
 }
 function chartItems(r: Report, adjusted: boolean) {
   if (!r.supply && r.holders.length) return []
-  const rows = (adjusted ? r.balances : r.holders)
-    .slice(0, 5)
-    .map((x, i) => ({
-      id: x.owner,
-      title: x.curve ? 'Pump.fun curve' : x.creator ? 'Creator' : x.label || short(x.owner, 4),
-      value: (adjusted ? x.relative : x.pct) ?? 0,
-      color: hues[i],
-    }))
+  const rows = (adjusted ? r.balances : r.holders).slice(0, 5).map((x, i) => ({
+    id: x.owner,
+    title: x.curve ? 'Pump.fun curve' : x.creator ? 'Creator' : x.label || short(x.owner, 4),
+    value: (adjusted ? x.relative : x.pct) ?? 0,
+    color: hues[i],
+  }))
   const left = 100 - rows.reduce((a, x) => a + x.value, 0)
   if (rows.length && left > 0.00001)
     rows.push({ id: 'other', title: 'Other / unobserved', value: left, color: hues[5] })
@@ -257,12 +255,14 @@ export function Distribution({ r, go }: { r: Report; go: (s: string) => void }) 
             </div>
           </div>
           <p className="fine chartnote">
-            {totalOnly
-              ? 'Jupiter’s aggregate estimate. The individual accounts were unavailable.'
-              : adjusted
-                ? pct((100 * r.reserve) / r.supply!) +
-                  ' of supply is in the Pump.fun curve. The chart excludes that inventory.'
-                : 'Percentages use total supply. Pool and custody accounts may be included.'}
+            {r.activitySample
+              ? 'Recent accounts only. The sample cannot establish the largest holders.'
+              : totalOnly
+                ? 'Jupiter’s aggregate estimate. The individual accounts were unavailable.'
+                : adjusted
+                  ? pct((100 * r.reserve) / r.supply!) +
+                    ' of supply is in the Pump.fun curve. The chart excludes that inventory.'
+                  : 'Percentages use total supply. Pool and custody accounts may be included.'}
           </p>
         </>
       ) : (
@@ -286,7 +286,7 @@ function Holders({ r }: { r: Report }) {
     <article className="panel piece">
       <div className="piecehead">
         <Users />
-        <h3>Largest reported owners</h3>
+        <h3>{r.activitySample ? 'Recently active owners' : 'Largest reported owners'}</h3>
       </div>
       {!!r.reserve && !!r.supply && (
         <p className="fine">
@@ -296,7 +296,11 @@ function Holders({ r }: { r: Report }) {
       )}
       <p className="fine">
         {r.holderSource} ·{' '}
-        {r.covered != null ? pct(r.covered) + ' of total supply observed' : 'Supply coverage unavailable'}.{' '}
+        {r.discovery === 'rug' && 'Addresses from RugCheck. Balances and owners read from Solana. '}
+        {r.activitySample && 'Addresses from a recent transaction. This sample is not a ranking. '}
+        {r.covered != null
+          ? pct(r.covered) + ' of total supply observed'
+          : 'Supply coverage unavailable'}.{' '}
         {r.complete
           ? 'Balances reconcile to the entire supply.'
           : 'Only returned accounts are included. Multiple accounts under one owner are combined.'}{' '}
@@ -620,7 +624,11 @@ function Sources({ r, b, archive }: { r: Report; b: Bundle; archive: boolean }) 
                         {
                           [
                             'Mint & controls',
-                            'Largest accounts',
+                            p?.v?.discovery === 'rug'
+                              ? 'Balances · RugCheck addresses'
+                              : p?.v?.discovery === 'activity'
+                                ? 'Recent account sample'
+                                : 'Largest accounts',
                             'Token & trades',
                             'Trading pairs',
                             'Risk & holders',
@@ -652,7 +660,9 @@ function Sources({ r, b, archive }: { r: Report; b: Bundle; archive: boolean }) 
             available to sell into.
           </p>
           <p className="fine">
-            Times reflect retrieval. Providers may cache their data or cover different markets.{' '}
+            The six feeds can share providers. Solana account balances and supply are read together at one
+            finalized slot when available. Times reflect retrieval. Providers may cache their data or cover
+            different markets.{' '}
             {r.updated && 'Jupiter updated ' + new Date(r.updated).toLocaleString() + '. '}
             {r.slot && 'Mint slot ' + r.slot + '. '}
             {r.holderSlot && 'Account slot ' + r.holderSlot + '.'}
@@ -707,6 +717,16 @@ export function Panels({
         </article>
         <Distribution r={r} go={go} />
       </div>
+      {archive && r.mint === PACT && (
+        <article className="panel piece">
+          <h3>Historical RugCheck finding</h3>
+          <p>
+            On December 30, 2026, RugCheck reported a warning about the creator wallet’s past launches. This
+            snapshot does not establish what happened on those launches.
+          </p>
+          <Link href={'https://rugcheck.xyz/tokens/' + r.mint}>Open current report</Link>
+        </article>
+      )}
       {!!r.risks.length && (
         <article className="panel piece">
           <div className="piecehead">
@@ -714,7 +734,12 @@ export function Panels({
             <h3>RugCheck findings</h3>
           </div>
           <p className="fine">
-            These are third-party warnings. PactCheck has not independently verified them.{' '}
+            {b.rug?.fallbackAt && 'Cached report. '}
+            {r.riskCount > r.risks.length &&
+              'Showing ' + r.risks.length + ' of ' + r.riskCount + ' findings. '}
+            PactCheck has not independently verified these warnings.{' '}
+            {r.risks.some((x: Data) => /creator history/i.test(x.name)) &&
+              'A wallet history warning concerns prior launches. It does not establish intent or misconduct on this mint. '}
             <Link href={'https://rugcheck.xyz/tokens/' + r.mint}>Open original report</Link>
           </p>
           {r.risks.map((x: Data, i: number) => (

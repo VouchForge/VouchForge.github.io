@@ -400,10 +400,7 @@ export default function Page() {
     if (t === 'print') setTimeout(() => window.print(), 60)
   }
   const props = { r, b, archive, book, setBook, openMint, nav, notify }
-  const risk =
-    r.risks.find((x: any) => /creator history/i.test(x.name)) ||
-    r.risks.find((x: any) => x.level === 'danger') ||
-    r.risks[0]
+  const missingReport = !archive && !pending && !b.rug?.v?.risksAvailable
   const flags = r.checks.filter((x) => x.tone === 'bad' || x.tone === 'warn')
   const isDev = ['Launch studio', 'PactLock', 'Commitments'].includes(view)
   return (
@@ -600,7 +597,7 @@ export default function Page() {
                   : archive
                     ? 'Launch snapshot'
                     : ok
-                      ? ok + '/6 sources · ' + new Date(at).toLocaleTimeString()
+                      ? ok + '/6 feeds · ' + new Date(at).toLocaleTimeString()
                       : 'No sources available'}
                 <button
                   className="icon"
@@ -716,11 +713,7 @@ export default function Page() {
                   Refresh every minute
                 </label>
               )}
-              {(risk ||
-                flags.length > 0 ||
-                (m === PACT && (!b.rug?.v || archive)) ||
-                !r.available ||
-                r.invalid) && (
+              {(r.riskCount > 0 || flags.length > 0 || missingReport || !r.available || r.invalid) && (
                 <div className="notice">
                   <TriangleAlert size={17} />
                   <span>
@@ -734,33 +727,31 @@ export default function Page() {
                           ? 'Looking up this mint…'
                           : 'No token data returned. Check the address and retry.'}
                       </b>
-                    ) : risk ? (
-                      <>
-                        <b>RugCheck · {risk.name}</b> ·{' '}
-                        {r.risks.length > 1 ? '+' + (r.risks.length - 1) + ' more. ' : ''}Third-party
-                        finding, not independently verified.
-                      </>
-                    ) : m === PACT && (!b.rug?.v || archive) ? (
-                      <>
-                        <b>Creator history flagged</b> · RugCheck, Dec 30, 2026. Historical warning, not
-                        independently verified.
-                      </>
                     ) : (
                       <>
-                        <b>
-                          {flags.length || 'Provider'} {flags.length === 1 ? 'check' : 'checks'} to review.
-                        </b>{' '}
-                        {flags[0]?.label} {flags[0]?.value}
+                        {r.riskCount > 0 && (
+                          <b>
+                            {b.rug?.fallbackAt ? 'Cached · ' : ''}
+                            {r.riskCount} RugCheck {r.riskCount === 1 ? 'finding' : 'findings'} to review.
+                          </b>
+                        )}{' '}
+                        {!!flags.length && (
+                          <>
+                            {flags.length} token {flags.length === 1 ? 'check needs' : 'checks need'}{' '}
+                            attention.{' '}
+                          </>
+                        )}
+                        {missingReport && 'Current RugCheck findings unavailable.'}
                       </>
                     )}
                   </span>
-                  {m === PACT && !risk && (!b.rug?.v || archive) ? (
-                    <Link href={'https://rugcheck.xyz/tokens/' + m}>RugCheck</Link>
-                  ) : (
-                    <button onClick={() => go(r.available ? 'Checks' : 'Sources')}>
-                      Review <ArrowRight size={14} />
-                    </button>
-                  )}
+                  <button
+                    onClick={() =>
+                      go(r.available && !r.invalid && (r.riskCount || flags.length) ? 'Checks' : 'Sources')
+                    }
+                  >
+                    Review <ArrowRight size={14} />
+                  </button>
                 </div>
               )}
               <Metrics r={r} archive={archive} />

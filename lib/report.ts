@@ -50,11 +50,17 @@ export function explain(m: string, input: Bundle, archive = false) {
     p: Data = pairs[0] || {}
   const pairSource = ds.pairs?.length ? 'DEX Screener' : 'GeckoTerminal'
   const wrapped = m === 'So11111111111111111111111111111111111111112'
-  const supply: number | null = wrapped ? null : (a.supply ?? j.supply ?? r.supply ?? g.supply ?? null)
+  const useAccounts = !!(
+    data.holders?.v?.rows?.length &&
+    (!data.holders?.fallbackAt || !r.rows?.length || data.rug?.fallbackAt)
+  )
+  const snapshot = useAccounts ? data.holders?.v : undefined
+  const current = snapshot && !data.holders?.fallbackAt ? snapshot : undefined
+  const supply: number | null = wrapped
+    ? null
+    : (current?.supply ?? a.supply ?? j.supply ?? r.supply ?? g.supply ?? null)
   const creator: string | undefined = r.creator || j.creator || (m === PACT ? owners.C : undefined)
-  const tokenProgram = a.program || j.program || r.program
-  const useAccounts =
-    data.holders?.v?.rows?.length && (!data.holders?.fallbackAt || !r.rows?.length || data.rug?.fallbackAt)
+  const tokenProgram = a.program || current?.program || j.program || r.program
   const rows: Data[] = useAccounts ? data.holders!.v!.rows : r.rows || []
   const grouped = new Map<string, Holder>()
   const seen = new Set<string>()
@@ -93,10 +99,11 @@ export function explain(m: string, input: Bundle, archive = false) {
     !inconsistent &&
     (archive ||
       !!(
-        a.raw &&
+        current?.raw &&
+        current.slot &&
         holders.length &&
         holders.every((x) => x.raw) &&
-        holders.reduce((s, x) => s + BigInt(x.raw!), BigInt(0)) === BigInt(a.raw)
+        holders.reduce((s, x) => s + BigInt(x.raw!), BigInt(0)) === BigInt(current.raw)
       ))
   for (const x of holders) {
     x.pct = supply ? Math.min(100, (x.amount / supply) * 100) : null
@@ -105,7 +112,8 @@ export function explain(m: string, input: Bundle, archive = false) {
   const balances = holders.filter((x) => !x.curve),
     dev = holders.find((x) => x.creator)
   const creatorPct = dev?.pct ?? (creator && j.creator === creator ? j.creatorPct : null) ?? null
-  const concentration = balances[0]?.relative ?? balances[0]?.pct ?? null
+  const activitySample = snapshot?.discovery === 'activity' && !complete
+  const concentration = activitySample ? null : (balances[0]?.relative ?? balances[0]?.pct ?? null)
   const count = complete ? balances.length : (j.count ?? r.count ?? null)
   const fromLaunch = m === PACT && !archive && dev?.owner === owners.C ? dev.amount - 16218672.979906 : null
   const stats: Data = {},
@@ -188,11 +196,16 @@ export function explain(m: string, input: Bundle, archive = false) {
       detail: other.join(', ') + '. Review program behavior before interacting.',
     })
   checks.push({
-    label: outside != null ? 'Largest outside curve' : 'Largest observed owner',
+    label: activitySample
+      ? 'Owner concentration'
+      : outside != null
+        ? 'Largest outside curve'
+        : 'Largest observed owner',
     tone: concentration == null ? 'unknown' : concentration >= 20 ? 'warn' : 'info',
     value: concentration == null ? 'Unknown' : pct(concentration),
-    detail:
-      outside != null
+    detail: activitySample
+      ? 'Recent activity does not establish which owners hold the most tokens.'
+      : outside != null
         ? 'Share of supply held by the largest observed owner after removing identified Pump.fun curve inventory.'
         : 'Share of total supply. Pool, custody and exchange accounts may be among the largest owners.',
   })
@@ -240,7 +253,7 @@ export function explain(m: string, input: Bundle, archive = false) {
     ).replace(/^\$+/, ''),
     mint: m,
     supply,
-    decimals: a.decimals ?? j.decimals ?? r.decimals ?? g.decimals,
+    decimals: a.decimals ?? current?.decimals ?? j.decimals ?? r.decimals ?? g.decimals,
     creator,
     creatorPct,
     dev,
@@ -252,15 +265,17 @@ export function explain(m: string, input: Bundle, archive = false) {
       ? 'Wrapped SOL uses native balances'
       : archive
         ? 'Solscan'
-        : a.supply != null
-          ? 'Solana RPC'
-          : j.supply != null
-            ? 'Jupiter'
-            : r.supply != null
-              ? 'RugCheck'
-              : g.supply != null
-                ? 'GeckoTerminal'
-                : 'Unavailable',
+        : current?.supply != null
+          ? 'Solana accounts'
+          : a.supply != null
+            ? 'Solana RPC'
+            : j.supply != null
+              ? 'Jupiter'
+              : r.supply != null
+                ? 'RugCheck'
+                : g.supply != null
+                  ? 'GeckoTerminal'
+                  : 'Unavailable',
     price,
     cap,
     fdv: j.fdv ?? p.fdv ?? g.fdv ?? null,
@@ -307,7 +322,10 @@ export function explain(m: string, input: Bundle, archive = false) {
     risks: r.risks || [],
     ext,
     slot: a.slot,
-    holderSlot: data.holders?.v?.slot,
+    holderSlot: snapshot?.slot,
+    discovery: snapshot?.discovery,
+    activitySample,
+    riskCount: r.riskCount ?? r.risks?.length ?? 0,
     first: j.first,
     topPct: j.topPct,
     updated: j.updated,
