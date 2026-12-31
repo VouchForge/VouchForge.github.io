@@ -4,8 +4,8 @@ export async function loadDevnet(): Promise<typeof import('../lib/devnet.mjs')> 
 }
 
 const blocked = 'Signing is paused or this build is out of date. Reopen the official VouchForge site.'
-const official = 'https://pcmmns.github.io'
-const repo = '/VouchForge/'
+const official = 'https://vouchforge.github.io'
+const repo = '/'
 
 function signingRoot(url: URL) {
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)

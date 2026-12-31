@@ -568,8 +568,8 @@ function Creator({ r, archive }: { r: Report; archive: boolean }) {
               evidence.
             </p>
             <div className="linkList">
-              <Link href="https://pcmmns.github.io/VouchForge/">VouchForge demo</Link>
-              <Link href="https://github.com/pcmmns/VouchForge">Project source</Link>
+              <Link href="https://vouchforge.github.io/">VouchForge demo</Link>
+              <Link href="https://github.com/VouchForge/VouchForge.github.io">Project source</Link>
             </div>
           </>
         ) : (

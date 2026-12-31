@@ -4,7 +4,7 @@ This release permits **devnet wallet actions only**. The token scanner reads mai
 
 ## What runs on each release
 
-The portable and PactLock jobs run with read-only repository permissions. Upload and deployment require a push to `pcmmns/VouchForge` on `main`, or a manual pause run on that branch. The deployment rechecks both the current main commit and latest main push or dispatch run immediately before the Pages step. Failed reads stop deployment. The deployment job requires both validation jobs and uses the `github-pages` environment.
+The portable and PactLock jobs run with read-only repository permissions. Upload and deployment require a push to `VouchForge/VouchForge.github.io` on `main`, or a manual pause run on that branch. The deployment rechecks both the current main commit and latest main push or dispatch run immediately before the Pages step. Failed reads stop deployment. The deployment job requires both validation jobs and uses the `github-pages` environment.
 
 The release bundles the wallet client with the UI. The production HTML contains SHA-384 integrity attributes for the entry script and stylesheet. A Content Security Policy allows just the approved script digest, local styles and fonts, local or embedded images, and the required API connections. The policy disables base tags, form submissions and embedded frames. Development mode uses Vite's normal module loader on loopback. Test the compiled build separately.
 

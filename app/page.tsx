@@ -206,7 +206,7 @@ function Guide() {
           token’s safety or likely return.
         </p>
         <div className="linkList">
-          <Link href="https://github.com/pcmmns/VouchForge">Original project</Link>
+          <Link href="https://github.com/VouchForge/VouchForge.github.io">Project source</Link>
         </div>
       </article>
       <article className="panel piece">

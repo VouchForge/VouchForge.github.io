@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { checkSigningRelease } from '../scripts/release'
 
-const official = 'https://pcmmns.github.io/VouchForge/'
+const official = 'https://vouchforge.github.io/'
 const integrity = 'sha384-' + 'a'.repeat(64)
 const enabled = 'VouchForge devnet enabled ' + integrity + '\n'
 const scriptURL = new URL('../scripts/release.ts', import.meta.url).href
@@ -71,10 +71,11 @@ test('each devnet guard requires a fresh policy bound to the built entry and hos
 test('frames, unrelated Pages projects, remote previews and unknown service workers cannot sign', async (t) => {
   const { view, network, serviceWorker } = setup(t)
   for (const href of [
-    'http://pcmmns.github.io/VouchForge/',
-    'https://pcmmns.github.io/other-project/',
+    'http://vouchforge.github.io/',
+    'https://vouchforge.github.io/other-project/',
+    'https://pcmmns.github.io/VouchForge/',
     'https://mugsy101.github.io/VouchForge/',
-    'https://pcmmns.github.io.example.org/VouchForge/',
+    'https://vouchforge.github.io.example.org/',
     'https://example.org/',
     'http://localhost.example.org/',
   ]) {
