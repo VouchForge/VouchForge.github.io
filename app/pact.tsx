@@ -28,7 +28,7 @@ export function PactDisclosures({
       <article className="panel piece">
         <div className="piecehead">
           <BookOpen />
-          <h3>PACT disclosures</h3>
+          <h3>Historical token disclosures</h3>
           <small>Case 01 · Solana mainnet</small>
         </div>
         <p>
@@ -39,7 +39,7 @@ export function PactDisclosures({
           <div>
             <small>Creator balance at snapshot</small>
             <strong>13,718,672.979906</strong>
-            <small>PACT · slot {snapshot.slot}</small>
+            <small>Tokens · slot {snapshot.slot}</small>
           </div>
           <div>
             <small>Earlier mints identified</small>
@@ -53,7 +53,7 @@ export function PactDisclosures({
           </div>
         </div>
         <div className="actions">
-          <button className="btn" onClick={() => download('PACT_disclosure_snapshot.json', record)}>
+          <button className="btn" onClick={() => download('historical_disclosure_snapshot.json', record)}>
             <FileDown size={15} />
             Save evidence
           </button>
@@ -122,7 +122,7 @@ export function PactDisclosures({
           </div>
           <p className="fine">
             A full disclosure needs the vault and signing threshold, team addresses and amounts, and funded
-            stream IDs with beneficiaries and unlock dates. Testnet receipts do not lock any PACT.
+            stream IDs with beneficiaries and unlock dates. Testnet receipts do not lock mainnet tokens.
           </p>
           <p className="fine">No deposit address is published here.</p>
         </article>
@@ -139,13 +139,13 @@ export function PactDisclosures({
         </div>
         <div className="caseEvent">
           <span>Slot {record.launch.slot}</span>
-          <span>The launch transaction credited 3,320,631.052082 PACT to the creator.</span>
+          <span>The launch transaction credited 3,320,631.052082 tokens to the creator.</span>
           <Link href={'https://solscan.io/tx/' + record.launch.signature}>Launch</Link>
         </div>
         <div className="caseEvent">
           <span>Slot {record.transfer.slot}</span>
           <span>
-            The creator transferred 2,500,000 PACT to{' '}
+            The creator transferred 2,500,000 tokens to{' '}
             <Link href={'https://solscan.io/account/' + record.transfer.to}>
               {short(record.transfer.to, 6)}
             </Link>
@@ -156,7 +156,7 @@ export function PactDisclosures({
         <div className="caseEvent">
           <span>Slot {snapshot.slot}</span>
           <span>
-            The creator held 13,718,672.979906 PACT. The bonding curve held 976,485,306.023547 PACT.
+            The creator held 13,718,672.979906 tokens. The bonding curve held 976,485,306.023547 tokens.
           </span>
           <Link href={record.sources.balances}>Creator</Link>
         </div>

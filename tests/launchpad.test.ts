@@ -7,7 +7,7 @@ import { studioDraft } from '../app/studio'
 import { initial } from '../lib/book'
 import { PACT, USDC } from '../lib/feeds'
 
-test('launchpad starts with a token draft and optional PACT links, without a scanner', () => {
+test('launchpad starts with a token draft and a clear devnet notice, without a scanner', () => {
   assert.equal(entryView('').view, 'Launchpad')
   assert.equal(entryView('?report=disclosures').view, 'Launchpad')
   const html = renderToStaticMarkup(createElement(Page))
@@ -17,10 +17,8 @@ test('launchpad starts with a token draft and optional PACT links, without a sca
   assert.match(html, /Token name/)
   assert.match(html, /Ticker/)
   assert.match(html, /Research/)
-  assert.match(html, /\$VFORG is planned and has not launched/)
-  assert.match(html, /earlier \$PACT token, not \$VFORG/)
-  assert.ok(html.includes('href="?mint=' + PACT + '&amp;report=disclosures"'))
-  assert.ok(html.includes('href="?mint=' + PACT + '"'))
+  assert.match(html, /Mainnet launches are not available yet/)
+  assert.doesNotMatch(html, /PactLaunch|\$PACT/i)
   assert.doesNotMatch(
     html,
     /RugCheck|PactCheck|Creator history flagged|Solana mint address|Checking sources/i,

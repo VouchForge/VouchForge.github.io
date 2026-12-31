@@ -88,7 +88,6 @@ const descriptions: Record<string, string> = {
   Guide: 'How to read the data and test the creator tools.',
 }
 const examples = [
-  { mint: PACT, symbol: 'PACT' },
   { mint: USDC, symbol: 'USDC' },
   { mint: 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN', symbol: 'JUP' },
 ]
@@ -158,7 +157,7 @@ function Review({ r, go, nav }: { r: Report; go: (s: string) => void; nav: (s: s
         </div>
         {r.fromLaunch != null && (
           <p className="fine">
-            Change since launch record · {number(r.fromLaunch, false)} PACT. A balance change alone cannot
+            Change since launch record · {number(r.fromLaunch, false)} tokens. A balance change alone cannot
             establish a sale.
           </p>
         )}
@@ -168,7 +167,7 @@ function Review({ r, go, nav }: { r: Report; go: (s: string) => void; nav: (s: s
           </button>
           {r.mint === PACT && (
             <button className="textButton" onClick={() => go('Disclosures')}>
-              PACT disclosures <ArrowRight size={15} />
+              Token disclosures <ArrowRight size={15} />
             </button>
           )}
           <button className="btn" onClick={() => nav('PactWatch')}>
@@ -192,7 +191,7 @@ function Guide() {
           Paste a Solana mainnet mint at the top. Press Enter to request a report. The Sources tab shows
           retrieval times and coverage. Provider caches, outages and network limits can delay results.
         </p>
-        <h3>How is PACT measured?</h3>
+        <h3>How is a launch snapshot measured?</h3>
         <p>
           The launch view uses 19 Solscan swaps up to slot 487976754. Chart points show each trade’s
           approximate dollar value divided by its token quantity. The horizontal axis counts swaps. Switch
@@ -265,7 +264,7 @@ export default function Page() {
   const [launchSeed, setLaunchSeed] = useState<TokenIdentity>()
   const [view, setView] = useState('Launchpad'),
     [tab, setTab] = useState('Checks'),
-    [m, mint] = useState(PACT),
+    [m, mint] = useState(USDC),
     [b, setB] = useState<Bundle>({}),
     [refresh, update] = useState(0),
     [loaded, start] = useState(false),
@@ -359,13 +358,13 @@ export default function Page() {
       toggle(false)
       showExport(false)
       setTab(route.disclosures ? 'Disclosures' : 'Checks')
-      mint(route.mint || PACT)
+      mint(route.mint || USDC)
       setB({})
       stamp(0)
       busy(true)
       record(false)
       write(route.invalid || '')
-      fail(route.invalid ? 'Invalid mint in URL. Showing the PACT example.' : '')
+      fail(route.invalid ? 'Invalid mint in URL. Showing the USDC example.' : '')
       suggesting(!!route.invalid)
       update((x) => x + 1)
     }

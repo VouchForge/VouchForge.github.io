@@ -194,7 +194,7 @@ export function Price({
           </div>
           <div className="plotfoot spread">
             <span>
-              {launch ? 'Dec 30, 2026 · USD per PACT by swap' : 'GeckoTerminal · USD close per interval'}
+              {launch ? 'Dec 30, 2026 · USD per token by swap' : 'GeckoTerminal · USD close per interval'}
             </span>
             <button onClick={() => go(launch ? 'Ledger' : 'Markets')}>
               {launch ? 'View ledger' : 'View pools'}

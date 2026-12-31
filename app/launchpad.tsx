@@ -9,10 +9,7 @@ import {
   ScrollText,
   BookOpen,
 } from 'lucide-react'
-import { PACT, pactDisclosuresUrl } from '../lib/feeds'
-import { short } from '../lib/report'
 import type { Draft } from '../lib/book'
-import { CopyButton } from './report'
 import { Coin } from './coin'
 
 export type TokenIdentity = Pick<Draft, 'name' | 'symbol'>
@@ -55,7 +52,6 @@ export function Launchpad({
             <button onClick={() => nav('PactLock')}>Vesting</button>
             <button onClick={() => nav('Commitments')}>Commitments</button>
             <button onClick={() => nav('Overview')}>Research</button>
-            <a href={pactDisclosuresUrl}>$PACT</a>
           </nav>
           <button className="padWorkspace" onClick={() => nav(drafts.length ? 'Launch studio' : 'Profile')}>
             <FolderOpen size={17} />
@@ -143,21 +139,9 @@ export function Launchpad({
             </div>
             <div>
               <h2 id="projectTitle">
-                $PACT <span>Previous project token</span>
+                VouchForge <span>Devnet preview</span>
               </h2>
-              <p>$VFORG is planned and has not launched. This report is for the earlier $PACT token, not $VFORG.</p>
-              <div className="padMint">
-                Solana mainnet <span>·</span> <span title={PACT}>{short(PACT, 6)}</span>
-                <CopyButton value={PACT} what="PACT mint" />
-              </div>
-            </div>
-            <div className="padLinks">
-              <a href={pactDisclosuresUrl}>
-                Disclosures <ArrowUpRight size={16} />
-              </a>
-              <a href={'?mint=' + PACT}>
-                Token report <ArrowRight size={16} />
-              </a>
+              <p>Mainnet launches are not available yet. Draft and test your launch on Solana devnet.</p>
             </div>
           </div>
         </section>
