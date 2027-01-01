@@ -4,7 +4,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { PACT, USDC, program } from '../lib/feeds'
 import { explain } from '../lib/report'
-import { evidenceBrief, TokenTransparency, TransparencyCenter } from '../app/transparency'
+import { evidenceBrief, evidenceReportUrl, TokenTransparency, TransparencyCenter } from '../app/transparency'
 
 test('platform disclosures state missing financial data instead of inventing values', () => {
   const html = renderToStaticMarkup(createElement(TransparencyCenter, { nav: () => {} }))
@@ -30,6 +30,8 @@ test('token transparency preserves unknown and provider-reported states', () => 
   assert.match(unavailable, /Unavailable/)
   assert.match(unavailable, /no automated check establishes safety/)
   assert.match(unavailable, /Open public explorer/)
+  assert.match(unavailable, /Copy evidence link/)
+  assert.match(unavailable, /not a frozen copy/)
 
   const providerReported = renderToStaticMarkup(
     createElement(TokenTransparency, {
@@ -43,6 +45,11 @@ test('token transparency preserves unknown and provider-reported states', () => 
     }),
   )
   assert.match(providerReported, /Provider-reported/)
+})
+
+test('share links retain the deployment path and exclude unrelated query and fragment data', () => {
+  const link = evidenceReportUrl('https://example.test/project/?view=studio&private=value#section', USDC)
+  assert.equal(link, 'https://example.test/project/?mint=' + USDC + '&report=transparency')
 })
 
 test('evidence brief separates provider counts from partial on-chain holder coverage and cached data', () => {

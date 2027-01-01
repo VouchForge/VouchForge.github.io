@@ -263,7 +263,8 @@ export function entryView(search: string) {
     const display = mint.slice(0, 80)
     if (!valid(mint)) return { view: 'Overview', invalid: display }
     const disclosures = mint === PACT && params.get('report') === 'disclosures'
-    return { view: disclosures ? 'PactCheck' : 'Overview', mint, disclosures }
+    const transparency = params.get('report') === 'transparency'
+    return { view: disclosures || transparency ? 'PactCheck' : 'Overview', mint, disclosures, transparency }
   }
   return { view: paths.get(params.get('view') || '') || 'Launchpad' }
 }
@@ -328,10 +329,10 @@ export default function Page() {
   function go(s: string) {
     nav('PactCheck')
     setTab(s)
-    if (s === 'Disclosures' && m === PACT) {
+    if ((s === 'Disclosures' && m === PACT) || s === 'Transparency') {
       const url = new URL(location.href)
-      url.searchParams.set('mint', PACT)
-      url.searchParams.set('report', 'disclosures')
+      url.searchParams.set('mint', m)
+      url.searchParams.set('report', s === 'Disclosures' ? 'disclosures' : 'transparency')
       window.history.replaceState(null, '', url)
     }
   }
@@ -366,7 +367,7 @@ export default function Page() {
       setView(route.view)
       toggle(false)
       showExport(false)
-      setTab(route.disclosures ? 'Disclosures' : 'Checks')
+      setTab(route.disclosures ? 'Disclosures' : route.transparency ? 'Transparency' : 'Checks')
       mint(route.mint || USDC)
       setB({})
       stamp(0)
@@ -868,7 +869,7 @@ export default function Page() {
                         key={t}
                         aria-pressed={t === tab}
                         onClick={() => {
-                          if (t === 'Disclosures' || tab === 'Disclosures') go(t)
+                          if (['Disclosures', 'Transparency'].includes(t) || ['Disclosures', 'Transparency'].includes(tab)) go(t)
                           else setTab(t)
                         }}
                       >

@@ -25,9 +25,14 @@ From Launchpad, enter a name and ticker or start with a blank draft. Save in Lau
 | PactCheck | Authority and extension checks, owners aggregated by address, trading, sources, explorer links, JSON and CSV export | Solana mainnet reads only. Some tokens have no indexed markets or complete holder list. |
 | PactScore | Five published criteria, prior mints and wallet records | A withheld score means the evidence needs review. A high count cannot establish safety. |
 | PactWatch | Up to 12 wallet/mint pairs, change thresholds, 100 most recent in-app alerts | Samples about once per minute while visible. Changes between polls can be missed. No background notifications. |
-| Launch studio | Save drafts, declare allocations, wallet cap, fees, debt, use of proceeds, bond terms, controls and metadata | A devnet test mint issues the full supply to its signer. The sale, distributions and bond are declarations. |
+| Launch studio | Save drafts, preview declared token details and allocations, and declare wallet cap, fees, debt, use of proceeds, bond terms, controls and metadata | The preview is unpublished and unverified. A devnet test mint issues the full supply to its signer. The sale, distributions and bond are declarations. |
 | Commitments | Append dated self-reports, disputes and linked evidence, export exact record, sign a digest for a devnet mint | A memo proves the signer made a statement. It does not authenticate a project's team or prove delivery. |
 | PactLock | Calculate installments, fund a Streamflow V2 devnet stream, look it up by ID and claim from a second wallet | A preview has no funds. Funding is irreversible. Recipients can withdraw vested tokens and the protocol may settle at completion. |
+
+PactLock → Claim tokens can inspect supported VouchForge Streamflow devnet streams without connecting a
+wallet. The custody evidence shows the stream, mint, participants, finalized slot, amounts and unlock
+dates. Remaining principal includes any tokens available to claim; it is not the same as unvested tokens.
+An unsupported or unavailable stream does not prove that no lock exists. This does not verify mainnet locks.
 
 ### Review the PACT test case
 
@@ -47,7 +52,7 @@ The GitHub Pages entry uses Vite and `data-portable`. It calls public read APIs 
 
 The Transparency Center distinguishes platform disclosures from token-level evidence. This deployment does not configure a verified fee schedule, platform wallet, treasury ledger, revenue history or development budget; those values are shown as unpublished or unavailable, not estimated. Token reports retain source and coverage labels, and an automated check is not a safety guarantee.
 
-In PactCheck → Transparency, download an evidence brief containing the displayed facts, authority checks, coverage labels and source retrieval information. Live source timestamps in the JSON are Unix milliseconds; cached data is marked separately. Historical briefs use the dated launch snapshot rather than current feeds. A downloaded brief is a point-in-time summary, not proof of identity, a guarantee of safety, or a substitute for checking the sources.
+In PactCheck → Transparency, copy a shareable link or download an evidence brief containing the displayed facts, authority checks, coverage labels and source retrieval information. A link opens a report for the mint, not a frozen snapshot; data can change. Live source timestamps in the JSON are Unix milliseconds; cached data is marked separately. Historical briefs use the dated launch snapshot rather than current feeds. A downloaded brief is a point-in-time summary, not proof of identity, a guarantee of safety, or a substitute for checking the sources.
 
 The six PactCheck feeds share some infrastructure. If the largest-account index is unavailable, only addresses are taken from the current RugCheck report. For mints without a list, a recent finalized transaction can provide an explicitly unranked sample. Owners, amounts and mint supply must come from a separate finalized Solana read. The public fallback can return nine token accounts alongside the mint. A partial sample does not qualify for the full ownership check. A count of six feeds is a retrieval status and says nothing about token safety.
 

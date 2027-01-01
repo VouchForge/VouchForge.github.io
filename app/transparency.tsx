@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   ArrowUpRight,
   BookOpen,
@@ -362,6 +363,15 @@ export function evidenceBrief(r: Report, b: Bundle, archive: boolean) {
   }
 }
 
+export function evidenceReportUrl(pageUrl: string, mint: string) {
+  const url = new URL(pageUrl)
+  url.search = ''
+  url.hash = ''
+  url.searchParams.set('mint', mint)
+  url.searchParams.set('report', 'transparency')
+  return url.href
+}
+
 export function TokenTransparency({
   r,
   b,
@@ -376,6 +386,17 @@ export function TokenTransparency({
   go: (tab: string) => void
 }) {
   const brief = evidenceBrief(r, b, archive)
+  const [copiedMint, setCopiedMint] = useState('')
+
+  async function share() {
+    const url = evidenceReportUrl(window.location.href, r.mint)
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopiedMint(r.mint)
+    } catch {
+      window.prompt('Copy the evidence report link', url)
+    }
+  }
 
   return (
     <section className="tc-token">
@@ -406,6 +427,9 @@ export function TokenTransparency({
         {brief.authorities.map((check) => <EvidenceRow key={check.label} {...check} />)}
       </div>
       <div className="tc-token-actions">
+        <button className="tc-button" onClick={share} disabled={r.invalid}>
+          {copiedMint === r.mint ? 'Evidence link copied' : 'Copy evidence link'} <ArrowUpRight size={15} />
+        </button>
         <button className="tc-button" onClick={() => download(r.mint + '_evidence.json', {
           ...brief,
           exportedAt: new Date().toISOString(),
@@ -422,6 +446,10 @@ export function TokenTransparency({
           Open public explorer <ExternalLink size={14} />
         </a>
       </div>
+      <p className="tc-token-note">
+        Shared links open the report for this mint, not a frozen copy. Data and availability can change;
+        download the brief to keep a point-in-time record.
+      </p>
     </section>
   )
 }

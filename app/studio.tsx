@@ -386,6 +386,65 @@ export function studioDraft(book: Book, seed?: Pick<Draft, 'name' | 'symbol'>): 
   return { ...empty, wallet: book.profile.wallet, name: seed?.name || '', symbol: seed?.symbol || '' }
 }
 
+export function LaunchPreview({ draft }: { draft: Draft }) {
+  const allocations = [
+    ['Public sale', draft.sale],
+    ['Team', draft.team],
+    ['Treasury', draft.treasury],
+    ['Liquidity', draft.liquidity],
+  ]
+  return (
+    <section className="launch-preview" aria-labelledby="launch-preview-title">
+      <div className="piecehead">
+        <h3 id="launch-preview-title">Token page preview</h3>
+        <span className="flag info">Unpublished draft</span>
+      </div>
+      <p className="fine">
+        Creator-entered information only. This preview is not a published token page or proof of a launch.
+      </p>
+      <p>{draft.description || 'Project purpose not disclosed.'}</p>
+      <div className="fact">
+        <span>Name and ticker</span>
+        <b>{draft.name || 'Undisclosed'}{draft.symbol ? ` (${draft.symbol})` : ''}</b>
+      </div>
+      <div className="fact">
+        <span>Project website</span>
+        <b>{draft.site || 'Undisclosed'}</b>
+      </div>
+      <div className="fact">
+        <span>Planned supply</span>
+        <b>{draft.supply || 'Undisclosed'}{draft.symbol ? ` ${draft.symbol}` : ''}</b>
+      </div>
+      <div className="fact">
+        <span>Decimals</span>
+        <b>{draft.decimals || 'Undisclosed'}</b>
+      </div>
+      <div className="fact">
+        <span>Mint program</span>
+        <b>{draft.classic ? 'Classic SPL' : 'Token-2022'}</b>
+      </div>
+      <div className="fact">
+        <span>Intended launch (UTC)</span>
+        <b>{draft.launch || 'Undisclosed'}</b>
+      </div>
+      {allocations.map(([label, amount]) => (
+        <div className="fact" key={label}>
+          <span>{label} allocation</span>
+          <b>{amount ? `${amount}% declared` : 'Undisclosed'}</b>
+        </div>
+      ))}
+      <p className="fine warn">
+        Allocations, vesting, liquidity terms and address caps are declarations, not enforced by mint
+        creation. The full supply goes to the signer; a lock requires a separate transaction.
+      </p>
+      <p className="fine">
+        No verified platform fee schedule is published. Network and account costs are shown after a
+        successful devnet simulation, before signing.
+      </p>
+    </section>
+  )
+}
+
 export function Studio(props: Props & { seed?: Pick<Draft, 'name' | 'symbol'> }) {
   const { book, setBook, notify, nav } = props
   const [d, setDraft] = useState<Draft>(() => studioDraft(book, props.seed)),
@@ -559,6 +618,7 @@ export function Studio(props: Props & { seed?: Pick<Draft, 'name' | 'symbol'> })
             )}
             {step === 3 && (
               <>
+                <LaunchPreview draft={d} />
                 <h2>{d.name || 'Untitled project'}</h2>
                 <p className="fine">{d.description || 'Purpose not disclosed'}</p>
                 {Object.entries({
@@ -710,6 +770,41 @@ function Timing({ first, end }: { first: string; end: string }) {
     </>
   )
 }
+export function DevnetStreamEvidence({ info }: { info: StreamView }) {
+  return (
+    <section aria-labelledby="stream-evidence-title">
+      <h3 id="stream-evidence-title">Devnet custody evidence</h3>
+      <p className="fine">
+        Finalized Streamflow account and escrow checks at slot {info.slot}. This is a devnet test, not
+        evidence of a mainnet lock. Remaining principal includes tokens already available to claim.
+      </p>
+      <Address title="Stream" value={info.stream} />
+      <Address title="Mint" value={info.mint} />
+      <Address title="Sender" value={info.sender} />
+      <Address title="Beneficiary" value={info.recipient} />
+      <div className="fact">
+        <span>Original principal</span>
+        <b>{info.total}</b>
+      </div>
+      <div className="fact">
+        <span>Claimed</span>
+        <b>{info.withdrawn}</b>
+      </div>
+      <div className="fact">
+        <span>Remaining principal</span>
+        <b>{info.remaining}</b>
+      </div>
+      <div className="fact">
+        <span>Available to claim</span>
+        <b>{info.available}</b>
+      </div>
+      <Timing first={info.first} end={info.end} />
+      <Link href={'https://explorer.solana.com/address/' + info.stream + '?cluster=devnet'}>
+        Stream account on Solana Explorer
+      </Link>
+    </section>
+  )
+}
 function Claim(props: Props) {
   const [id, write] = useState(''),
     [amount, setAmount] = useState(''),
@@ -743,7 +838,8 @@ function Claim(props: Props) {
           </div>
           <p className="fine">
             Use the stream address from a VouchForge funding receipt. You can check custody and unlocks
-            without a wallet.
+            without a wallet. Only supported devnet streams can be checked; a failed check does not
+            establish that a lock does not exist.
           </p>
           <form
             onSubmit={(e) => {
@@ -777,9 +873,7 @@ function Claim(props: Props) {
           )}
           {info && (
             <>
-              <Address title="Beneficiary" value={info.recipient} />
-              <Address title="Mint" value={info.mint} />
-              <Address title="Sender" value={info.sender} />
+              <DevnetStreamEvidence info={info} />
               {info.available !== '0' && (
                 <Field title="Tokens to claim" value={amount} onChange={setAmount} />
               )}
@@ -824,22 +918,6 @@ function Claim(props: Props) {
             <>
               <h2>{info.available}</h2>
               <p className="fine">Tokens available at finalized slot {info.slot}</p>
-              <div className="fact">
-                <span>Original principal</span>
-                <b>{info.total}</b>
-              </div>
-              <div className="fact">
-                <span>Claimed</span>
-                <b>{info.withdrawn}</b>
-              </div>
-              <div className="fact">
-                <span>Remaining</span>
-                <b>{info.remaining}</b>
-              </div>
-              <Timing first={info.first} end={info.end} />
-              <Link href={'https://explorer.solana.com/address/' + stream + '?cluster=devnet'}>
-                Stream account
-              </Link>
             </>
           ) : (
             <p className="fine">
